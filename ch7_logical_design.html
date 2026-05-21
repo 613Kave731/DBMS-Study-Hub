@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ch7 — Logical Design · DBMS Study Hub</title>
+<style>
+  :root{--bg:#0f1117;--bg2:#1a1d27;--bg3:#22263a;--border:#2e3248;--text:#e8eaf6;--muted:#8892b0;--accent:#64ffda;--accent2:#7c83fd;--accent3:#f7c948;--accent4:#ff6b6b;--green:#69db7c;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;}
+  a{color:var(--accent);text-decoration:none;}
+  code{background:var(--bg3);padding:.1rem .4rem;border-radius:4px;font-family:monospace;font-size:.88em;color:var(--accent3);}
+  .topbar{display:flex;align-items:center;gap:1rem;padding:1rem 2rem;border-bottom:1px solid var(--border);background:var(--bg2);}
+  .topbar a{color:var(--muted);font-size:.85rem;}.topbar a:hover{color:var(--accent);}
+  .hero{padding:2.5rem 2rem 1.5rem;max-width:900px;margin:0 auto;}
+  .hero h1{font-size:1.9rem;font-weight:700;color:#c084fc;margin-bottom:.4rem;}
+  .hero p{color:var(--muted);font-size:.95rem;}
+  .page{max-width:900px;margin:0 auto;padding:0 2rem 4rem;}
+  .section{margin-bottom:2.5rem;}
+  .section-header{display:flex;align-items:center;gap:.7rem;margin-bottom:1.2rem;padding-bottom:.6rem;border-bottom:1px solid var(--border);}
+  .section-title{font-size:1.15rem;font-weight:700;}
+  .section-badge{font-size:.68rem;padding:.2rem .6rem;border-radius:6px;background:rgba(192,132,252,.1);color:#c084fc;border:1px solid rgba(192,132,252,.25);font-weight:700;}
+  .prose{font-size:.92rem;line-height:1.75;margin-bottom:1rem;}.prose strong{color:var(--accent3);}
+  .rule-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:1.3rem 1.5rem;margin:1rem 0;}
+  .rule-card.highlight{border-color:rgba(255,107,107,.4);}
+  .rule-header{display:flex;align-items:center;gap:.8rem;margin-bottom:.9rem;}
+  .rule-icon{font-size:1.4rem;}
+  .rule-title{font-size:1rem;font-weight:700;}
+  .rule-badge{font-size:.68rem;padding:.2rem .6rem;border-radius:6px;font-weight:700;}
+  .rb-easy{background:rgba(105,219,124,.1);color:var(--green);border:1px solid rgba(105,219,124,.3);}
+  .rb-med{background:rgba(247,201,72,.1);color:var(--accent3);border:1px solid rgba(247,201,72,.3);}
+  .rb-hard{background:rgba(255,107,107,.1);color:var(--accent4);border:1px solid rgba(255,107,107,.3);}
+  .rule-body{font-size:.85rem;line-height:1.7;color:var(--text);}
+  .rule-body strong{color:var(--accent3);}
+  .schema-display{background:#0d1117;border:1px solid #30363d;border-radius:8px;padding:1rem 1.2rem;margin:.8rem 0;font-family:monospace;font-size:.83rem;line-height:1.8;}
+  .sd-title{color:#8b949e;font-size:.75rem;margin-bottom:.4rem;}
+  .sd-table{color:#e8eaf6;}.sd-pk{color:#f7c948;font-weight:700;}.sd-fk{color:#79c0ff;}
+  .warn{background:rgba(255,107,107,.07);border-left:3px solid var(--accent4);border-radius:0 8px 8px 0;padding:.8rem 1rem;margin:1rem 0;font-size:.85rem;line-height:1.6;}.warn strong{color:var(--accent4);}
+  .tip{background:rgba(100,255,218,.07);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;padding:.8rem 1rem;margin:1rem 0;font-size:.85rem;line-height:1.6;}.tip strong{color:var(--accent);}
+  .key-table{width:100%;border-collapse:collapse;font-size:.85rem;margin:1rem 0;}
+  .key-table th{background:var(--bg3);color:#c084fc;padding:.6rem .9rem;text-align:left;font-size:.78rem;letter-spacing:.05em;text-transform:uppercase;border-bottom:1px solid var(--border);}
+  .key-table td{padding:.6rem .9rem;border-bottom:1px solid var(--border);color:var(--text);vertical-align:top;line-height:1.5;}
+  .key-table tr:last-child td{border-bottom:none;}.key-table tr:hover td{background:var(--bg3);}
+  .quiz-block{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:1.3rem 1.4rem;margin:1rem 0;}
+  .quiz-q{font-size:.9rem;font-weight:600;margin-bottom:.9rem;line-height:1.5;}
+  .quiz-q .source{font-size:.72rem;color:var(--muted);font-weight:400;margin-left:.5rem;}
+  .options{display:flex;flex-direction:column;gap:.4rem;}
+  .opt{display:flex;align-items:flex-start;gap:.6rem;padding:.5rem .7rem;border-radius:7px;border:1px solid var(--border);cursor:pointer;font-size:.84rem;line-height:1.5;transition:border-color .15s,background .15s;}
+  .opt:hover{border-color:#c084fc;background:var(--bg3);}.opt.correct{border-color:var(--green);background:rgba(105,219,124,.08);}.opt.wrong{border-color:var(--accent4);background:rgba(255,107,107,.08);}
+  .opt .letter{font-weight:700;color:var(--muted);min-width:16px;}.opt.correct .letter{color:var(--green);}.opt.wrong .letter{color:var(--accent4);}
+  .explain{display:none;margin-top:.8rem;padding:.7rem .9rem;background:var(--bg3);border-radius:8px;font-size:.82rem;line-height:1.6;}.explain.show{display:block;}.explain strong{color:var(--accent3);}
+  .nav-btns{display:flex;justify-content:space-between;align-items:center;margin-top:3rem;padding-top:1.5rem;border-top:1px solid var(--border);}
+  .btn{padding:.6rem 1.3rem;border-radius:8px;font-size:.85rem;font-weight:600;cursor:pointer;border:1px solid;transition:background .15s;}
+  .btn-outline{border-color:var(--border);color:var(--muted);background:transparent;}.btn-outline:hover{border-color:var(--accent);color:var(--accent);}
+  .btn-primary{border-color:#c084fc;color:var(--bg);background:#c084fc;}.btn-primary:hover{background:rgba(192,132,252,.8);}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a href="index.html">← Study Hub</a><span style="color:var(--border)">|</span>
+  <span style="font-size:1rem;font-weight:700;">🔁 Chapter 7 — Logical Design</span>
+  <span style="margin-left:auto;font-size:.78rem;color:var(--muted)">Day 3 · Part 2</span>
+</div>
+<div class="hero">
+  <h1>Logical Design — ER → Tables</h1>
+  <p>The bridge from conceptual model to actual SQL schema. Every ER construct has a mapping rule. The 0-N three-table rule is Exam Trap #3.</p>
+</div>
+<div class="page">
+
+  <div class="section">
+    <div class="section-header"><span style="font-size:1.3rem">🗺️</span><span class="section-title">1 — The Mapping Rules (Complete Reference)</span><span class="section-badge">Core Rules</span></div>
+
+    <div class="rule-card">
+      <div class="rule-header"><span class="rule-icon">📦</span><span class="rule-title">Rule 1: Entity → Table</span><span class="rule-badge rb-easy">Easy</span></div>
+      <div class="rule-body">Every entity becomes a table. Attributes become columns. The identifier becomes the primary key.</div>
+      <div class="schema-display"><div class="sd-title">ER entity EMPLOYEE → SQL table:</div><span class="sd-table">EMPLOYEE(</span><span class="sd-pk">EmpCode</span><span class="sd-table">, Name, Salary, Age)</span></div>
+    </div>
+
+    <div class="rule-card">
+      <div class="rule-header"><span class="rule-icon">1️⃣</span><span class="rule-title">Rule 2: 1-to-1 Relationship</span><span class="rule-badge rb-med">Medium</span></div>
+      <div class="rule-body">Two tables, one absorbs the FK of the other. The FK can go in either table — typically put it in the table that is "optional" (min=0 side).</div>
+      <div class="schema-display">
+        <div class="sd-title">EMPLOYEE (1,1) — MANAGES — (1,1) DEPARTMENT</div>
+        <span class="sd-table">EMPLOYEE(</span><span class="sd-pk">EmpCode</span><span class="sd-table">, Name, </span><span class="sd-fk">DeptCode →FK</span><span class="sd-table">)</span><br>
+        <span class="sd-table">DEPARTMENT(</span><span class="sd-pk">DeptCode</span><span class="sd-table">, Name, Location)</span>
+      </div>
+    </div>
+
+    <div class="rule-card">
+      <div class="rule-header"><span class="rule-icon">1️⃣➡️N</span><span class="rule-title">Rule 3: 1-to-N Relationship</span><span class="rule-badge rb-easy">Easy</span></div>
+      <div class="rule-body">Two tables. The FK goes in the <strong>child table (N-side)</strong>. The FK references the parent (1-side) primary key.</div>
+      <div class="schema-display">
+        <div class="sd-title">CUSTOMER (1,n) — PLACES — (1,1) ORDER</div>
+        <span class="sd-table">CUSTOMER(</span><span class="sd-pk">CustID</span><span class="sd-table">, Name, City)</span><br>
+        <span class="sd-table">ORDER(</span><span class="sd-pk">OrderID</span><span class="sd-table">, Date, Amount, </span><span class="sd-fk">CustID →FK</span><span class="sd-table">)</span><br>
+        <span style="color:#8892b0;font-size:.8rem;">-- FK is in ORDER (the N/child side)</span>
+      </div>
+    </div>
+
+    <div class="rule-card">
+      <div class="rule-header"><span class="rule-icon">N️⃣➡️N</span><span class="rule-title">Rule 4: N-to-N Relationship → 3 Tables</span><span class="rule-badge rb-med">Medium</span></div>
+      <div class="rule-body">Three tables: the two entity tables plus a bridge table. The bridge table contains the PKs of BOTH entities as foreign keys. Together they form the PK of the bridge table.</div>
+      <div class="schema-display">
+        <div class="sd-title">STUDENT (1,n) — ATTENDS — (1,n) COURSE</div>
+        <span class="sd-table">STUDENT(</span><span class="sd-pk">StudentID</span><span class="sd-table">, Name)</span><br>
+        <span class="sd-table">COURSE(</span><span class="sd-pk">CourseID</span><span class="sd-table">, Title)</span><br>
+        <span class="sd-table">ATTENDS(</span><span class="sd-pk">StudentID</span><span class="sd-table">, </span><span class="sd-pk">CourseID</span><span class="sd-table">, Grade)</span><span style="color:#8892b0;"> ← bridge table</span>
+      </div>
+    </div>
+
+    <div class="rule-card highlight">
+      <div class="rule-header"><span class="rule-icon">⚠️</span><span class="rule-title">Rule 5: 0-N Cardinality (AR=0, RB=N) → 3 Tables</span><span class="rule-badge rb-hard">🔥 Exam Trap #3</span></div>
+      <div class="rule-body">
+        When the cardinality on the AR side is <strong>0</strong> (optional) and on the RB side is <strong>N</strong> (many), you MUST use <strong>3 tables</strong>.<br><br>
+        Why? Because the 0 on AR means "A may or may not participate in R." If we put the FK in A's table, A rows without a relationship would need NULL FK values — losing information. The safest and correct solution is a separate relationship table.<br><br>
+        <strong>Distractors offered in your exam:</strong>
+        <ul style="margin:.5rem 0 .5rem 1.2rem;line-height:1.8;">
+          <li>"2 tables with FK in A" — WRONG</li>
+          <li>"2 tables with FK in B" — WRONG</li>
+          <li>"1 table merging A and B" — WRONG</li>
+          <li>"3 tables for A, B, and R" — ✅ CORRECT</li>
+        </ul>
+      </div>
+      <div class="schema-display">
+        <div class="sd-title">A (0,n) — R — (1,1) B: cardinality AR=0, RB=N</div>
+        <span class="sd-table">A(</span><span class="sd-pk">ACode</span><span class="sd-table">, ...)</span><br>
+        <span class="sd-table">B(</span><span class="sd-pk">BCode</span><span class="sd-table">, ...)</span><br>
+        <span class="sd-table">R(</span><span class="sd-pk">ACode</span><span class="sd-table">, </span><span class="sd-pk">BCode</span><span class="sd-table">, ...)</span><span style="color:#ff6b6b;"> ← separate table required!</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header"><span style="font-size:1.3rem">📊</span><span class="section-title">2 — Summary Table</span><span class="section-badge">Quick Reference</span></div>
+    <table class="key-table">
+      <thead><tr><th>Cardinality</th><th>Tables needed</th><th>FK placement</th></tr></thead>
+      <tbody>
+        <tr><td>1-to-1</td><td>2 tables</td><td>FK in either (usually optional/0 side)</td></tr>
+        <tr><td>1-to-N</td><td>2 tables</td><td>FK in the child (N-side) table</td></tr>
+        <tr><td>N-to-N</td><td>3 tables</td><td>Bridge table holds both PKs as FKs</td></tr>
+        <tr><td><strong>0-N (AR=0, RB=N)</strong></td><td><strong>3 tables</strong></td><td><strong>Separate R table — never 2 tables</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section">
+    <div class="section-header"><span style="font-size:1.3rem">✏️</span><span class="section-title">3 — Exam Drill</span><span class="section-badge">Practice</span></div>
+
+    <div class="quiz-block">
+      <div class="quiz-q">Q1. Considering AR cardinality = 0, RB cardinality = N (absolute 0-N). How is this mapped in the logical model? <span class="source">— finall.pdf Q4 & Q8, DB exam (3) Q3, database questions.pdf</span></div>
+      <div class="options">
+        <div class="opt wrong" onclick="answer(this,'wrong','L1')"><span class="letter">a</span> Using a single table by merging A and B through R</div>
+        <div class="opt correct" onclick="answer(this,'correct','L1')"><span class="letter">b</span> Using three different tables for A, B, and R respectively</div>
+        <div class="opt wrong" onclick="answer(this,'wrong','L1')"><span class="letter">c</span> Using two tables for A and B, including A's primary key in B</div>
+        <div class="opt wrong" onclick="answer(this,'wrong','L1')"><span class="letter">d</span> Using two tables for A and B, including B's primary key in A</div>
+      </div>
+      <div class="explain" id="exp-L1"><strong>✅ Answer: b — 3 tables.</strong><br><br>The 0 minimum on the AR side means A's participation is optional. If we used 2 tables with FK in either A or B, we'd either lose A records that don't participate in R, or create NULL FK values. The clean solution is 3 tables: A, B, and R (which contains FKs to both). This question appears 4 times in your exam files — always answer "three tables."</div>
+    </div>
+
+    <div class="quiz-block">
+      <div class="quiz-q">Q2. In a 1-to-N relationship between A (1-side) and B (N-side), where does the FK go? <span class="source">— database questions.pdf, finall.pdf</span></div>
+      <div class="options">
+        <div class="opt wrong" onclick="answer(this,'wrong','L2')"><span class="letter">a</span> In A (the 1-side / parent table)</div>
+        <div class="opt correct" onclick="answer(this,'correct','L2')"><span class="letter">b</span> In B (the N-side / child table)</div>
+        <div class="opt wrong" onclick="answer(this,'wrong','L2')"><span class="letter">c</span> In both tables</div>
+        <div class="opt wrong" onclick="answer(this,'wrong','L2')"><span class="letter">d</span> In a separate relationship table</div>
+      </div>
+      <div class="explain" id="exp-L2"><strong>✅ Answer: b — FK in the child (N-side) table.</strong><br><br>Each B row (child) stores the PK of its one parent A. The parent table A does NOT store a list of children — that would require variable-length arrays which the relational model doesn't support natively.</div>
+    </div>
+
+    <div class="quiz-block">
+      <div class="quiz-q">Q3. Define a database schema for organising radio programme information (station, times, titles, frequency, location). <span class="source">— finall.pdf Q2</span></div>
+      <div class="options">
+        <div class="opt wrong" onclick="answer(this,'wrong','L3')"><span class="letter">a</span> STATION(Address, Frequency, Name) PROGRAMME(Station, Title, Time)</div>
+        <div class="opt correct" onclick="answer(this,'correct','L3')"><span class="letter">b</span> STATION(Name, Frequency, Address) PROGRAMME(Station, Title, Time)</div>
+        <div class="opt wrong" onclick="answer(this,'wrong','L3')"><span class="letter">c</span> FREQUENCY(Name, Station, Address) PROGRAMME(Station, Title, Time)</div>
+        <div class="opt wrong" onclick="answer(this,'wrong','L3')"><span class="letter">d</span> STATION(Name, Frequency, Address) PROGRAMME(Title, Station, Time)</div>
+      </div>
+      <div class="explain" id="exp-L3"><strong>✅ Answer: b.</strong><br><br>STATION has Name as identifier (first), then Frequency, Address. PROGRAMME references Station (FK), has Title and Time. Option a has the wrong attribute order for STATION (Address first, Name last — the key should be first). Option d has wrong column order in PROGRAMME (Title before Station — Station as FK should be identifiable). Option c names the table FREQUENCY which is wrong.</div>
+    </div>
+
+    <div class="quiz-block">
+      <div class="quiz-q">Q4. Describe the difference between logical schema and internal (physical) schema. <span class="source">— database questions.pdf, finall.pdf Q31</span></div>
+      <div class="options">
+        <div class="opt wrong" onclick="answer(this,'wrong','L4')"><span class="letter">a</span> They are the same thing — both describe how data is stored physically</div>
+        <div class="opt correct" onclick="answer(this,'correct','L4')"><span class="letter">b</span> Logical: how data is organized conceptually (tables, relationships). Physical: how data is actually stored on disk (indices, blocks)</div>
+        <div class="opt wrong" onclick="answer(this,'wrong','L4')"><span class="letter">c</span> Logical schema is only for SQL queries; physical is only for ER diagrams</div>
+        <div class="opt wrong" onclick="answer(this,'wrong','L4')"><span class="letter">d</span> Physical schema is always visible to the end user; logical schema is hidden</div>
+      </div>
+      <div class="explain" id="exp-L4"><strong>✅ Answer: b.</strong><br><br><strong>Logical schema:</strong> conceptual organization using relational tables, primary/foreign keys, integrity constraints. Independent of physical storage.<br><strong>Physical (internal) schema:</strong> how data is physically stored — indexing, file organization, storage blocks, performance optimization. Hidden from users. The transition involves translating logical relationships into efficient physical structures.</div>
+    </div>
+
+  </div>
+
+  <div class="nav-btns">
+    <a href="ch6_er_design.html"><button class="btn btn-outline">← E-R Design</button></a>
+    <a href="ch8_normalization.html"><button class="btn btn-primary">Next: Normalization & ACID →</button></a>
+  </div>
+</div>
+<script>
+function answer(el,type,qid){
+  const block=el.closest('.quiz-block');
+  block.querySelectorAll('.opt').forEach(o=>{o.style.pointerEvents='none';if(o.classList.contains('correct'))o.classList.add('correct');if(o===el&&type==='wrong')o.classList.add('wrong');});
+  const exp=document.getElementById('exp-'+qid);if(exp)exp.classList.add('show');
+}
+</script>
+</body></html>

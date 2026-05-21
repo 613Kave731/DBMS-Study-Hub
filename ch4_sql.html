@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ch4 — SQL · DBMS Study Hub</title>
+<style>
+  :root{--bg:#0f1117;--bg2:#1a1d27;--bg3:#22263a;--border:#2e3248;--text:#e8eaf6;--muted:#8892b0;--accent:#64ffda;--accent2:#7c83fd;--accent3:#f7c948;--accent4:#ff6b6b;--green:#69db7c;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;}
+  a{color:var(--accent);text-decoration:none;}
+  code{background:var(--bg3);padding:.1rem .4rem;border-radius:4px;font-family:monospace;font-size:.88em;color:var(--accent3);}
+  .topbar{display:flex;align-items:center;gap:1rem;padding:1rem 2rem;border-bottom:1px solid var(--border);background:var(--bg2);}
+  .topbar a{color:var(--muted);font-size:.85rem;}.topbar a:hover{color:var(--accent);}
+  .hero{padding:2.5rem 2rem 1.5rem;max-width:900px;margin:0 auto;}
+  .hero h1{font-size:1.9rem;font-weight:700;color:var(--accent3);margin-bottom:.4rem;}
+  .hero p{color:var(--muted);font-size:.95rem;}
+  .page{max-width:900px;margin:0 auto;padding:0 2rem 4rem;}
+  .section{margin-bottom:2.5rem;}
+  .section-header{display:flex;align-items:center;gap:.7rem;margin-bottom:1.2rem;padding-bottom:.6rem;border-bottom:1px solid var(--border);}
+  .section-icon{font-size:1.3rem;}.section-title{font-size:1.15rem;font-weight:700;}
+  .section-badge{font-size:.68rem;padding:.2rem .6rem;border-radius:6px;background:rgba(247,201,72,.1);color:var(--accent3);border:1px solid rgba(247,201,72,.25);font-weight:700;}
+  .prose{font-size:.92rem;line-height:1.75;color:var(--text);margin-bottom:1rem;}.prose strong{color:var(--accent3);}
+  .key-table{width:100%;border-collapse:collapse;font-size:.85rem;margin:1rem 0;}
+  .key-table th{background:var(--bg3);color:var(--accent3);padding:.6rem .9rem;text-align:left;font-size:.78rem;letter-spacing:.05em;text-transform:uppercase;border-bottom:1px solid var(--border);}
+  .key-table td{padding:.6rem .9rem;border-bottom:1px solid var(--border);color:var(--text);vertical-align:top;line-height:1.5;}
+  .key-table tr:last-child td{border-bottom:none;}.key-table tr:hover td{background:var(--bg3);}
+  .tip{background:rgba(100,255,218,.07);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;padding:.8rem 1rem;margin:1rem 0;font-size:.85rem;line-height:1.6;}.tip strong{color:var(--accent);}
+  .warn{background:rgba(255,107,107,.07);border-left:3px solid var(--accent4);border-radius:0 8px 8px 0;padding:.8rem 1rem;margin:1rem 0;font-size:.85rem;line-height:1.6;}.warn strong{color:var(--accent4);}
+  .yellow-tip{background:rgba(247,201,72,.07);border-left:3px solid var(--accent3);border-radius:0 8px 8px 0;padding:.8rem 1rem;margin:1rem 0;font-size:.85rem;line-height:1.6;}.yellow-tip strong{color:var(--accent3);}
+  .sql-block{background:#0d1117;border:1px solid #30363d;border-radius:10px;padding:1.1rem 1.3rem;margin:1rem 0;font-family:monospace;font-size:.88rem;line-height:1.8;overflow-x:auto;}
+  .kw{color:#ff7b72;font-weight:700;}.tb{color:#79c0ff;}.val{color:#a5d6ff;}.cmt{color:#8b949e;font-style:italic;}
+  .cmd-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.7rem;margin:1rem 0;}
+  .cmd-box{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:.9rem 1rem;}
+  .cmd-name{font-size:.75rem;text-transform:uppercase;letter-spacing:.07em;font-weight:700;margin-bottom:.4rem;}
+  .cmd-desc{font-size:.8rem;color:var(--text);line-height:1.5;}
+  .cmd-ddl{color:var(--accent2);}  .cmd-dml{color:var(--accent3);}
+  .quiz-block{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:1.3rem 1.4rem;margin:1rem 0;}
+  .quiz-q{font-size:.9rem;font-weight:600;color:var(--text);margin-bottom:.9rem;line-height:1.5;}
+  .quiz-q .source{font-size:.72rem;color:var(--muted);font-weight:400;margin-left:.5rem;}
+  .options{display:flex;flex-direction:column;gap:.4rem;}
+  .opt{display:flex;align-items:flex-start;gap:.6rem;padding:.5rem .7rem;border-radius:7px;border:1px solid var(--border);cursor:pointer;font-size:.84rem;line-height:1.5;transition:border-color .15s,background .15s;}
+  .opt:hover{border-color:var(--accent3);background:var(--bg3);}.opt.correct{border-color:var(--green);background:rgba(105,219,124,.08);}.opt.wrong{border-color:var(--accent4);background:rgba(255,107,107,.08);}
+  .opt .letter{font-weight:700;color:var(--muted);min-width:16px;}.opt.correct .letter{color:var(--green);}.opt.wrong .letter{color:var(--accent4);}
+  .explain{display:none;margin-top:.8rem;padding:.7rem .9rem;background:var(--bg3);border-radius:8px;font-size:.82rem;line-height:1.6;}.explain.show{display:block;}.explain strong{color:var(--accent3);}
+  .nav-btns{display:flex;justify-content:space-between;align-items:center;margin-top:3rem;padding-top:1.5rem;border-top:1px solid var(--border);}
+  .btn{padding:.6rem 1.3rem;border-radius:8px;font-size:.85rem;font-weight:600;cursor:pointer;border:1px solid;transition:background .15s;}
+  .btn-outline{border-color:var(--border);color:var(--muted);background:transparent;}.btn-outline:hover{border-color:var(--accent);color:var(--accent);}
+  .btn-primary{border-color:var(--accent3);color:var(--bg);background:var(--accent3);}.btn-primary:hover{background:rgba(247,201,72,.8);}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a href="index.html">← Study Hub</a><span style="color:var(--border)">|</span>
+  <span style="font-size:1rem;font-weight:700;">💾 Chapter 4 — SQL</span>
+  <span style="margin-left:auto;font-size:.78rem;color:var(--muted)">Day 2 · Part 1</span>
+</div>
+<div class="hero">
+  <h1>SQL</h1>
+  <p>DDL vs DML. Knowing what each command does — and what the distractors are — is worth 25% of your exam.</p>
+</div>
+<div class="page">
+
+  <div class="section">
+    <div class="section-header"><span class="section-icon">📋</span><span class="section-title">1 — DDL vs DML</span><span class="section-badge">Foundation</span></div>
+    <div class="cmd-grid">
+      <div class="cmd-box"><div class="cmd-name cmd-ddl">DDL — Data Definition</div><div class="cmd-desc">Defines and changes the <em>structure</em> of the database. Affects schemas, tables, columns.</div></div>
+      <div class="cmd-box"><div class="cmd-name cmd-dml">DML — Data Manipulation</div><div class="cmd-desc">Works with the <em>data</em> inside tables. Queries, inserts, updates, deletes rows.</div></div>
+    </div>
+    <table class="key-table">
+      <thead><tr><th>Command</th><th>Category</th><th>What it does</th><th>Exam trap</th></tr></thead>
+      <tbody>
+        <tr><td><code>CREATE TABLE</code></td><td>DDL</td><td>Creates a new table with defined columns and constraints</td><td>—</td></tr>
+        <tr><td><code>DROP TABLE</code></td><td>DDL</td><td><strong>Destroys the entire table</strong> — structure AND all data gone</td><td>"Removes rows" is wrong — that's DELETE</td></tr>
+        <tr><td><code>ALTER TABLE</code></td><td>DDL</td><td>Modifies table structure: add/drop/modify columns, add constraints</td><td>Does NOT delete data</td></tr>
+        <tr><td><code>SELECT</code></td><td>DML</td><td>Queries and retrieves rows</td><td>—</td></tr>
+        <tr><td><code>INSERT INTO</code></td><td>DML</td><td>Adds new rows</td><td>Syntax: VALUES or subquery</td></tr>
+        <tr><td><code>DELETE FROM</code></td><td>DML</td><td><strong>Removes rows</strong> from a table — structure remains</td><td>REMOVE does not exist; DROP removes table not rows</td></tr>
+        <tr><td><code>UPDATE</code></td><td>DML</td><td>Modifies existing row data</td><td>Does NOT remove rows</td></tr>
+        <tr><td><code>LOAD DATA INFILE</code></td><td>DML</td><td>Bulk-inserts rows from a file in a single command</td><td>Exact syntax tested in your exam</td></tr>
+      </tbody>
+    </table>
+    <div class="warn"><strong>Exam Trap 2 (appears in every paper):</strong> "The command to remove ROWS from the CUSTOMER table is..." → <code>DELETE FROM CUSTOMER</code>. REMOVE doesn't exist. DROP removes the whole table, not rows. UPDATE changes data, it doesn't remove.</div>
+  </div>
+
+  <div class="section">
+    <div class="section-header"><span class="section-icon">💡</span><span class="section-title">2 — Key SQL Syntax (Exactly as Tested)</span><span class="section-badge">Exam-Ready</span></div>
+
+    <div class="prose"><strong>DELETE — removes rows:</strong></div>
+    <div class="sql-block">
+      <span class="kw">DELETE FROM</span> <span class="tb">CUSTOMER</span><br>
+      <span class="kw">WHERE</span> city = <span class="val">'London'</span>;<br>
+      <span class="cmt">-- removes matching rows; table still exists</span>
+    </div>
+
+    <div class="prose"><strong>DROP TABLE — destroys structure + data:</strong></div>
+    <div class="sql-block">
+      <span class="kw">DROP TABLE</span> <span class="tb">CUSTOMER</span>;<br>
+      <span class="cmt">-- table is gone. Cannot SELECT from it anymore.</span>
+    </div>
+
+    <div class="prose"><strong>ALTER TABLE — modify structure:</strong></div>
+    <div class="sql-block">
+      <span class="kw">ALTER TABLE</span> <span class="tb">CUSTOMER</span> <span class="kw">ADD</span> phone <span class="kw">VARCHAR</span>(<span class="val">20</span>);<br>
+      <span class="kw">ALTER TABLE</span> <span class="tb">CUSTOMER</span> <span class="kw">DROP COLUMN</span> phone;<br>
+      <span class="cmt">-- changes schema, not data</span>
+    </div>
+
+    <div class="prose"><strong>INSERT — add rows (two equivalent forms):</strong></div>
+    <div class="sql-block">
+      <span class="cmt">-- Form 1: explicit columns (SAFER, exam prefers this)</span><br>
+      <span class="kw">INSERT INTO</span> <span class="tb">customers</span> (id, name, city, grade, salesperson_id)<br>
+      <span class="kw">VALUES</span> (<span class="val">3200</span>, <span class="val">'Massimo Villari'</span>, <span class="val">'Moscow'</span>, <span class="val">200</span>, <span class="val">5002</span>);<br><br>
+      <span class="cmt">-- Form 2: positional (must match all columns in order)</span><br>
+      <span class="kw">INSERT INTO</span> <span class="tb">customers</span> <span class="kw">VALUES</span> (<span class="val">3201</span>, <span class="val">'Maria Fazio'</span>, <span class="val">'Paris'</span>, <span class="val">200</span>, <span class="val">5002</span>);
+    </div>
+
+    <div class="prose"><strong>LOAD DATA INFILE — bulk insert from file:</strong></div>
+    <div class="sql-block">
+      <span class="kw">LOAD DATA INFILE</span> <span class="val">'filename.txt'</span> <span class="kw">INTO TABLE</span> <span class="tb">table_name</span>;<br>
+      <span class="cmt">-- Exact syntax your exam tests! Not ADD VALUES, not INSERT ALL.</span>
+    </div>
+
+    <div class="prose"><strong>SELECT with JOIN — from your ExamQ Q1 solution:</strong></div>
+    <div class="sql-block">
+      <span class="kw">SELECT</span> name, city, grade<br>
+      <span class="kw">FROM</span> <span class="tb">customers</span><br>
+      <span class="kw">WHERE</span> city <span class="kw">IN</span> (<span class="val">'Paris'</span>, <span class="val">'Moscow'</span>)<br>
+      <span class="kw">ORDER BY</span> salesperson_id <span class="kw">ASC</span>;<br><br>
+      <span class="cmt">-- JOIN example from ExamQ Q2:</span><br>
+      <span class="kw">SELECT</span> o.date, o.order_num, o.amount, c.name, c.city<br>
+      <span class="kw">FROM</span> <span class="tb">orders</span> o<br>
+      <span class="kw">JOIN</span> <span class="tb">customers</span> c <span class="kw">ON</span> o.customer_id = c.id<br>
+      <span class="kw">WHERE</span> o.amount > <span class="val">50</span> <span class="kw">AND</span> o.amount < <span class="val">250</span><br>
+      <span class="kw">ORDER BY</span> o.date <span class="kw">DESC</span>;
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header"><span class="section-icon">✏️</span><span class="section-title">3 — Exam Drill</span><span class="section-badge">Practice</span></div>
+
+    <div class="quiz-block">
+      <div class="quiz-q">Q1. The command to remove rows from the 'CUSTOMER' table is: <span class="source">— All 3 exam files</span></div>
+      <div class="options">
+        <div class="opt wrong" onclick="answer(this,'wrong','S1')"><span class="letter">a</span> SELECT FROM CUSTOMER ...</div>
+        <div class="opt wrong" onclick="answer(this,'wrong','S1')"><span class="letter">b</span> UPDATE FROM CUSTOMER ...</div>
+        <div class="opt wrong" onclick="answer(this,'wrong','S1')"><span class="letter">c</span> REMOVE FROM CUSTOMER ...</div>
+        <div class="opt wrong" onclick="answer(this,'wrong','S1')"><span class="letter">d</span> DROP FROM CUSTOMER ...</div>
+        <div class="opt correct" onclick="answer(this,'correct','S1')"><span class="letter">e</span> DELETE FROM CUSTOMER ...</div>
+      </div>
+      <div class="explain" id="exp-S1"><strong>✅ Answer: e — DELETE FROM CUSTOMER.</strong><br><br>REMOVE does not exist in SQL. DROP TABLE destroys the whole table. SELECT reads data. UPDATE changes data. Only DELETE removes rows while keeping the table structure.</div>
+    </div>
+
+    <div class="quiz-block">
+      <div class="quiz-q">Q2. The DROP TABLE command allows you to: <span class="source">— All 3 exam files</span></div>
+      <div class="options">
+        <div class="opt wrong" onclick="answer(this,'wrong','S2')"><span class="letter">a</span> Delete fields from a table</div>
+        <div class="opt wrong" onclick="answer(this,'wrong','S2')"><span class="letter">b</span> Modify, add a field to a table</div>
+        <div class="opt wrong" onclick="answer(this,'wrong','S2')"><span class="letter">c</span> Delete the tuples of a table</div>
+        <div class="opt correct" onclick="answer(this,'correct','S2')"><span class="letter">d</span> Destroy a table</div>
+      </div>
+      <div class="explain" id="exp-S2"><strong>✅ Answer: d — Destroy a table.</strong><br><br>DROP TABLE removes the entire table — its structure AND all its data. To delete only rows: DELETE. To delete only a column: ALTER TABLE DROP COLUMN. To modify structure: ALTER TABLE.</div>
+    </div>
+
+    <div class="quiz-block">
+      <div class="quiz-q">Q3. How can you insert multiple values from a file into a table with a single command? <span class="source">— finall.pdf Q14, DB exam (3)</span></div>
+      <div class="options">
+        <div class="opt correct" onclick="answer(this,'correct','S3')"><span class="letter">a</span> LOAD DATA INFILE filename.txt INTO TABLE table_name;</div>
+        <div class="opt wrong" onclick="answer(this,'wrong','S3')"><span class="letter">b</span> ADD VALUES INTO table_name;</div>
+        <div class="opt wrong" onclick="answer(this,'wrong','S3')"><span class="letter">c</span> INSERT ALL INTO table_name;</div>
+        <div class="opt wrong" onclick="answer(this,'wrong','S3')"><span class="letter">d</span> UPDATE VALUES INTO TABLE table_name;</div>
+      </div>
+      <div class="explain" id="exp-S3"><strong>✅ Answer: a — LOAD DATA INFILE.</strong><br><br>This is MySQL-specific syntax. The exact form is: LOAD DATA INFILE 'filename.txt' INTO TABLE table_name; Options b, c, d are completely invented — none of them are valid SQL commands. The exam tests this exact syntax.</div>
+    </div>
+
+    <div class="quiz-block">
+      <div class="quiz-q">Q4. What does the SQL command ALTER TABLE allow you to do? <span class="source">— finall.pdf Q37</span></div>
+      <div class="options">
+        <div class="opt wrong" onclick="answer(this,'wrong','S4')"><span class="letter">a</span> Add new rows to a table</div>
+        <div class="opt correct" onclick="answer(this,'correct','S4')"><span class="letter">b</span> Modify the structure of a table (add, delete columns)</div>
+        <div class="opt wrong" onclick="answer(this,'wrong','S4')"><span class="letter">c</span> Delete a table from the database</div>
+        <div class="opt wrong" onclick="answer(this,'wrong','S4')"><span class="letter">d</span> Change the data of an existing table</div>
+      </div>
+      <div class="explain" id="exp-S4"><strong>✅ Answer: b — Modify table structure.</strong><br><br>ALTER TABLE modifies the schema (add/drop/modify columns, add constraints). It does NOT insert rows (INSERT does that), delete the table (DROP does that), or directly change row data (UPDATE does that).</div>
+    </div>
+
+    <div class="quiz-block">
+      <div class="quiz-q">Q5. Which of these is a correct syntax to insert data into MySQL? <span class="source">— finall.pdf Q36</span></div>
+      <div class="options">
+        <div class="opt wrong" onclick="answer(this,'wrong','S5')"><span class="letter">a</span> INSERT INTO table_name VALUES (v1, v2, ...)</div>
+        <div class="opt wrong" onclick="answer(this,'wrong','S5')"><span class="letter">b</span> INSERT INTO table_name (col1, col2) VALUES (v1, v2, ...)</div>
+        <div class="opt wrong" onclick="answer(this,'wrong','S5')"><span class="letter">c</span> INSERT table_name VALUES (v1, v2, ...)</div>
+        <div class="opt correct" onclick="answer(this,'correct','S5')"><span class="letter">d</span> Both a and b are correct</div>
+      </div>
+      <div class="explain" id="exp-S5"><strong>✅ Answer: d — Both a and b are correct.</strong><br><br>SQL allows two INSERT forms: positional (VALUES only, must match ALL columns in order) and named (list columns explicitly). Option c is wrong — it's missing INTO. Both a and b are valid SQL.</div>
+    </div>
+
+  </div>
+
+  <div class="nav-btns">
+    <a href="ch3_relational_algebra.html"><button class="btn btn-outline">← Ch3: Algebra</button></a>
+    <a href="ch5_php_mysql.html"><button class="btn btn-primary">Next: PHP/MySQL →</button></a>
+  </div>
+</div>
+<script>
+function answer(el,type,qid){
+  const block=el.closest('.quiz-block');
+  block.querySelectorAll('.opt').forEach(o=>{o.style.pointerEvents='none';if(o.classList.contains('correct'))o.classList.add('correct');if(o===el&&type==='wrong')o.classList.add('wrong');});
+  const exp=document.getElementById('exp-'+qid);if(exp)exp.classList.add('show');
+}
+</script>
+</body></html>

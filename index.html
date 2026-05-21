@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DBMS Study Hub — Messina University</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --bg2: #1a1d27;
+    --bg3: #22263a;
+    --border: #2e3248;
+    --text: #e8eaf6;
+    --muted: #8892b0;
+    --accent: #64ffda;
+    --accent2: #7c83fd;
+    --accent3: #f7c948;
+    --accent4: #ff6b6b;
+    --accent5: #a8edea;
+    --green: #69db7c;
+    --orange: #ffa94d;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; min-height: 100vh; }
+  a { text-decoration: none; color: inherit; }
+
+  .hero { text-align: center; padding: 4rem 2rem 2rem; border-bottom: 1px solid var(--border); }
+  .hero h1 { font-size: 2.4rem; font-weight: 700; background: linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: .5rem; }
+  .hero p { color: var(--muted); font-size: 1rem; margin-bottom: 1rem; }
+  .badge-row { display: flex; justify-content: center; gap: .6rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+  .badge { font-size: .72rem; padding: .25rem .7rem; border-radius: 20px; border: 1px solid; font-weight: 600; letter-spacing: .04em; }
+  .badge-teal { border-color: var(--accent); color: var(--accent); }
+  .badge-purple { border-color: var(--accent2); color: var(--accent2); }
+  .badge-yellow { border-color: var(--accent3); color: var(--accent3); }
+
+  .exam-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1rem; max-width: 900px; margin: 2rem auto; padding: 0 2rem; }
+  .exam-box { background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; padding: 1rem; text-align: center; }
+  .exam-box .pts { font-size: 1.6rem; font-weight: 700; color: var(--accent3); }
+  .exam-box .label { font-size: .75rem; color: var(--muted); margin-top: .2rem; }
+  .exam-box .topic { font-size: .82rem; color: var(--text); margin-top: .3rem; font-weight: 500; }
+
+  .section-title { text-align: center; padding: 2.5rem 2rem 1rem; font-size: 1.05rem; color: var(--muted); letter-spacing: .12em; text-transform: uppercase; font-weight: 600; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.2rem; max-width: 1100px; margin: 0 auto 3rem; padding: 0 2rem; }
+
+  .card { background: var(--bg2); border: 1px solid var(--border); border-radius: 14px; padding: 1.4rem 1.5rem; cursor: pointer; transition: border-color .2s, transform .15s, background .2s; display: flex; flex-direction: column; gap: .6rem; }
+  .card:hover { border-color: var(--accent2); transform: translateY(-3px); background: var(--bg3); }
+  .card-header { display: flex; align-items: center; gap: .8rem; }
+  .card-icon { font-size: 1.6rem; }
+  .card-day { font-size: .68rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: .2rem .6rem; border-radius: 6px; }
+  .day1 { background: rgba(100,255,218,.12); color: var(--accent); border: 1px solid rgba(100,255,218,.3); }
+  .day2 { background: rgba(124,131,253,.12); color: var(--accent2); border: 1px solid rgba(124,131,253,.3); }
+  .day3 { background: rgba(247,201,72,.12); color: var(--accent3); border: 1px solid rgba(247,201,72,.3); }
+  .day4 { background: rgba(255,107,107,.12); color: var(--accent4); border: 1px solid rgba(255,107,107,.3); }
+  .card-title { font-size: 1.05rem; font-weight: 700; color: var(--text); }
+  .card-sub { font-size: .8rem; color: var(--muted); line-height: 1.5; }
+  .card-tags { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .2rem; }
+  .tag { font-size: .68rem; padding: .18rem .55rem; border-radius: 5px; font-weight: 600; }
+  .tag-teal { background: rgba(100,255,218,.1); color: var(--accent); }
+  .tag-purple { background: rgba(124,131,253,.1); color: var(--accent2); }
+  .tag-yellow { background: rgba(247,201,72,.1); color: var(--accent3); }
+  .tag-red { background: rgba(255,107,107,.1); color: var(--accent4); }
+  .card-arrow { color: var(--muted); font-size: .9rem; align-self: flex-end; margin-top: auto; transition: color .2s; }
+  .card:hover .card-arrow { color: var(--accent); }
+
+  .trap-section { max-width: 900px; margin: 0 auto 3rem; padding: 0 2rem; }
+  .trap-title { font-size: .9rem; color: var(--accent4); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 1rem; }
+  .trap-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: .8rem; }
+  .trap-card { background: rgba(255,107,107,.06); border: 1px solid rgba(255,107,107,.25); border-radius: 10px; padding: 1rem 1.1rem; }
+  .trap-num { font-size: .7rem; font-weight: 700; color: var(--accent4); letter-spacing: .06em; margin-bottom: .4rem; }
+  .trap-text { font-size: .82rem; color: var(--text); line-height: 1.6; }
+  .trap-text strong { color: var(--accent3); }
+
+  footer { text-align: center; padding: 2rem; color: var(--muted); font-size: .78rem; border-top: 1px solid var(--border); }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>🗄️ DBMS Study Hub</h1>
+  <p>Interactive exam preparation · Atzeni, Ceri, Paraboschi & Torlone · Messina University</p>
+  <div class="badge-row">
+    <span class="badge badge-teal">4-Day Plan</span>
+    <span class="badge badge-purple">7 Chapters</span>
+    <span class="badge badge-yellow">3 Past Exams Analysed</span>
+  </div>
+</div>
+
+<p class="section-title">📋 Exam Structure — Click any topic to start</p>
+
+<div class="exam-strip">
+  <div class="exam-box"><div class="pts">~30%</div><div class="topic">E-R Design & Logical Mapping</div><div class="label">Most tested area</div></div>
+  <div class="exam-box"><div class="pts">~25%</div><div class="topic">SQL + PHP/MySQL</div><div class="label">Practical coding</div></div>
+  <div class="exam-box"><div class="pts">~20%</div><div class="topic">Relational Algebra</div><div class="label">Wrong-answer MCQ</div></div>
+  <div class="exam-box"><div class="pts">~15%</div><div class="topic">Normalization</div><div class="label">3NF / BCNF theory</div></div>
+  <div class="exam-box"><div class="pts">~10%</div><div class="topic">ACID & Transactions</div><div class="label">Definition MCQ</div></div>
+</div>
+
+<div class="grid">
+
+  <a href="ch2_relational_model.html">
+    <div class="card">
+      <div class="card-header">
+        <span class="card-icon">📐</span>
+        <span class="card-day day1">Day 1 · Part 1</span>
+      </div>
+      <div class="card-title">Chapter 2 — The Relational Model</div>
+      <div class="card-sub">Domains, tuples, schemas, keys. The mathematical foundation everything else is built on.</div>
+      <div class="card-tags">
+        <span class="tag tag-teal">Primary Key</span>
+        <span class="tag tag-teal">Foreign Key</span>
+        <span class="tag tag-teal">Referential Integrity</span>
+      </div>
+      <div class="card-arrow">Open →</div>
+    </div>
+  </a>
+
+  <a href="ch3_relational_algebra.html">
+    <div class="card">
+      <div class="card-header">
+        <span class="card-icon">∑</span>
+        <span class="card-day day1">Day 1 · Part 2</span>
+      </div>
+      <div class="card-title">Chapter 3 — Relational Algebra</div>
+      <div class="card-sub">σ Selection · π Projection · ⋈ Join · ∪ Union. Projection wrong-answer drill + join tuple-count rules.</div>
+      <div class="card-tags">
+        <span class="tag tag-purple">Projection Trap</span>
+        <span class="tag tag-purple">Join Count</span>
+        <span class="tag tag-purple">Equi-Join</span>
+      </div>
+      <div class="card-arrow">Open →</div>
+    </div>
+  </a>
+
+  <a href="ch4_sql.html">
+    <div class="card">
+      <div class="card-header">
+        <span class="card-icon">💾</span>
+        <span class="card-day day2">Day 2 · Part 1</span>
+      </div>
+      <div class="card-title">Chapter 4 — SQL</div>
+      <div class="card-sub">DDL vs DML. DELETE not REMOVE. DROP TABLE destroys structure. INSERT, JOIN, ALTER, LOAD DATA INFILE.</div>
+      <div class="card-tags">
+        <span class="tag tag-yellow">DELETE Trap</span>
+        <span class="tag tag-yellow">DROP TABLE</span>
+        <span class="tag tag-yellow">JOIN Types</span>
+        <span class="tag tag-yellow">INSERT</span>
+      </div>
+      <div class="card-arrow">Open →</div>
+    </div>
+  </a>
+
+  <a href="ch5_php_mysql.html">
+    <div class="card">
+      <div class="card-header">
+        <span class="card-icon">🔌</span>
+        <span class="card-day day2">Day 2 · Part 2</span>
+      </div>
+      <div class="card-title">PHP / MySQL Integration</div>
+      <div class="card-sub">mysqli connect, query, insert. PHP variables ($), arrays, phpinfo(), PHPMyAdmin traps. Full insert.php walkthrough.</div>
+      <div class="card-tags">
+        <span class="tag tag-yellow">PHP Variables</span>
+        <span class="tag tag-yellow">mysqli</span>
+        <span class="tag tag-yellow">PHPMyAdmin</span>
+      </div>
+      <div class="card-arrow">Open →</div>
+    </div>
+  </a>
+
+  <a href="ch6_er_design.html">
+    <div class="card">
+      <div class="card-header">
+        <span class="card-icon">🗺️</span>
+        <span class="card-day day3">Day 3 · Part 1</span>
+      </div>
+      <div class="card-title">Chapter 5/6 — E-R Conceptual Design</div>
+      <div class="card-sub">Entity-Relationship notation. (1,1) vs (1,n) vs (0,n). The most-tested topic in your exams — appears 8+ times.</div>
+      <div class="card-tags">
+        <span class="tag tag-red">Cardinality Trap</span>
+        <span class="tag tag-red">1-to-1</span>
+        <span class="tag tag-red">1-to-N</span>
+        <span class="tag tag-red">N-to-N</span>
+      </div>
+      <div class="card-arrow">Open →</div>
+    </div>
+  </a>
+
+  <a href="ch7_logical_design.html">
+    <div class="card">
+      <div class="card-header">
+        <span class="card-icon">🔁</span>
+        <span class="card-day day3">Day 3 · Part 2</span>
+      </div>
+      <div class="card-title">Chapter 7 — Logical Design (ER → Tables)</div>
+      <div class="card-sub">Mapping every ER construct to relational tables. The 0-N three-table rule. FK placement. N-N bridge tables.</div>
+      <div class="card-tags">
+        <span class="tag tag-red">0-N → 3 Tables</span>
+        <span class="tag tag-red">FK Placement</span>
+        <span class="tag tag-red">Bridge Table</span>
+      </div>
+      <div class="card-arrow">Open →</div>
+    </div>
+  </a>
+
+  <a href="ch8_normalization.html">
+    <div class="card">
+      <div class="card-header">
+        <span class="card-icon">⚗️</span>
+        <span class="card-day day3">Day 3 · Part 3</span>
+      </div>
+      <div class="card-title">Chapter 8 — Normalization</div>
+      <div class="card-sub">Functional dependencies, 1NF → 2NF → 3NF → BCNF. Redundancy & anomalies. ACID properties.</div>
+      <div class="card-tags">
+        <span class="tag tag-teal">3NF</span>
+        <span class="tag tag-teal">BCNF</span>
+        <span class="tag tag-teal">Func. Deps</span>
+        <span class="tag tag-teal">ACID</span>
+      </div>
+      <div class="card-arrow">Open →</div>
+    </div>
+  </a>
+
+  <a href="exam_simulator.html">
+    <div class="card" style="border-color: rgba(255,107,107,.4);">
+      <div class="card-header">
+        <span class="card-icon">🎯</span>
+        <span class="card-day day4">Day 4 · Full Sim</span>
+      </div>
+      <div class="card-title">Exam Simulator</div>
+      <div class="card-sub">39 MCQ from finall.pdf + SQL writing + PHP coding. Timed. Self-scoring. All 3 exam traps active.</div>
+      <div class="card-tags">
+        <span class="tag tag-red">39 MCQ</span>
+        <span class="tag tag-red">SQL Writing</span>
+        <span class="tag tag-red">PHP Coding</span>
+        <span class="tag tag-red">Timed</span>
+      </div>
+      <div class="card-arrow">Open →</div>
+    </div>
+  </a>
+
+</div>
+
+<div class="trap-section">
+  <div class="trap-title">⚠️ 3 High-Yield Exam Traps — memorise these</div>
+  <div class="trap-grid">
+    <div class="trap-card">
+      <div class="trap-num">TRAP 1 — E-R CARDINALITY (8+ occurrences)</div>
+      <div class="trap-text">"One-to-many" A→B is <strong>(1,n) next to A</strong> and <strong>(1,1) next to B</strong>. The distractor "(1,n) and (1,n)" is always wrong. The <em>many</em> side carries (1,1).</div>
+    </div>
+    <div class="trap-card">
+      <div class="trap-num">TRAP 2 — SQL DELETE vs DROP vs REMOVE</div>
+      <div class="trap-text"><strong>DELETE FROM</strong> removes rows. <strong>DROP TABLE</strong> destroys the table. <strong>REMOVE</strong> does not exist in SQL. This appears in every single exam file.</div>
+    </div>
+    <div class="trap-card">
+      <div class="trap-num">TRAP 3 — 0-N CARDINALITY MAPPING</div>
+      <div class="trap-text">AR=0, RB=N → always <strong>3 tables</strong> (A, B, and R separately). Offers "2 tables with FK in A" or "FK in B" as distractors. The 0 forces a separate relationship table.</div>
+    </div>
+  </div>
+</div>
+
+<footer>Built from your lecture slides & past exam files · Atzeni, Ceri, Paraboschi & Torlone — Database Systems · Messina University</footer>
+
+</body>
+</html>

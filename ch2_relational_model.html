@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ch2 — Relational Model · DBMS Study Hub</title>
+<style>
+  :root {
+    --bg: #0f1117; --bg2: #1a1d27; --bg3: #22263a;
+    --border: #2e3248; --text: #e8eaf6; --muted: #8892b0;
+    --accent: #64ffda; --accent2: #7c83fd; --accent3: #f7c948;
+    --accent4: #ff6b6b; --green: #69db7c; --orange: #ffa94d;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; }
+  a { color: var(--accent); text-decoration: none; }
+  code { background: var(--bg3); padding: .1rem .4rem; border-radius: 4px; font-family: monospace; font-size: .88em; color: var(--accent3); }
+
+  .topbar { display: flex; align-items: center; gap: 1rem; padding: 1rem 2rem; border-bottom: 1px solid var(--border); background: var(--bg2); }
+  .topbar a { color: var(--muted); font-size: .85rem; }
+  .topbar a:hover { color: var(--accent); }
+  .topbar h2 { font-size: 1rem; font-weight: 700; color: var(--text); }
+
+  .hero { padding: 2.5rem 2rem 1.5rem; max-width: 900px; margin: 0 auto; }
+  .hero h1 { font-size: 1.9rem; font-weight: 700; color: var(--accent); margin-bottom: .4rem; }
+  .hero p { color: var(--muted); font-size: .95rem; }
+
+  .page { max-width: 900px; margin: 0 auto; padding: 0 2rem 4rem; }
+
+  .section { margin-bottom: 2.5rem; }
+  .section-header { display: flex; align-items: center; gap: .7rem; margin-bottom: 1.2rem; padding-bottom: .6rem; border-bottom: 1px solid var(--border); }
+  .section-icon { font-size: 1.3rem; }
+  .section-title { font-size: 1.15rem; font-weight: 700; color: var(--text); }
+  .section-badge { font-size: .68rem; padding: .2rem .6rem; border-radius: 6px; background: rgba(100,255,218,.1); color: var(--accent); border: 1px solid rgba(100,255,218,.25); font-weight: 700; }
+
+  .prose { font-size: .92rem; line-height: 1.75; color: var(--text); margin-bottom: 1rem; }
+  .prose strong { color: var(--accent3); }
+
+  .concept-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: .8rem; margin: 1rem 0; }
+  .concept-box { background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; padding: 1rem; }
+  .concept-box .c-title { font-size: .78rem; text-transform: uppercase; letter-spacing: .07em; color: var(--accent); font-weight: 700; margin-bottom: .5rem; }
+  .concept-box .c-def { font-size: .83rem; color: var(--text); line-height: 1.6; }
+  .concept-box .c-example { font-size: .77rem; color: var(--muted); margin-top: .4rem; font-style: italic; }
+
+  .key-table { width: 100%; border-collapse: collapse; font-size: .85rem; margin: 1rem 0; }
+  .key-table th { background: var(--bg3); color: var(--accent); padding: .6rem .9rem; text-align: left; font-size: .78rem; letter-spacing: .05em; text-transform: uppercase; border-bottom: 1px solid var(--border); }
+  .key-table td { padding: .6rem .9rem; border-bottom: 1px solid var(--border); color: var(--text); vertical-align: top; line-height: 1.5; }
+  .key-table tr:last-child td { border-bottom: none; }
+  .key-table tr:hover td { background: var(--bg3); }
+
+  .tip { background: rgba(100,255,218,.07); border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; padding: .8rem 1rem; margin: 1rem 0; font-size: .85rem; line-height: 1.6; }
+  .tip strong { color: var(--accent); }
+  .warn { background: rgba(255,107,107,.07); border-left: 3px solid var(--accent4); border-radius: 0 8px 8px 0; padding: .8rem 1rem; margin: 1rem 0; font-size: .85rem; line-height: 1.6; }
+  .warn strong { color: var(--accent4); }
+  .yellow-tip { background: rgba(247,201,72,.07); border-left: 3px solid var(--accent3); border-radius: 0 8px 8px 0; padding: .8rem 1rem; margin: 1rem 0; font-size: .85rem; line-height: 1.6; }
+  .yellow-tip strong { color: var(--accent3); }
+
+  /* Quiz */
+  .quiz-block { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 1.3rem 1.4rem; margin: 1rem 0; }
+  .quiz-q { font-size: .9rem; font-weight: 600; color: var(--text); margin-bottom: .9rem; line-height: 1.5; }
+  .quiz-q .source { font-size: .72rem; color: var(--muted); font-weight: 400; margin-left: .5rem; }
+  .options { display: flex; flex-direction: column; gap: .4rem; }
+  .opt { display: flex; align-items: flex-start; gap: .6rem; padding: .5rem .7rem; border-radius: 7px; border: 1px solid var(--border); cursor: pointer; font-size: .84rem; line-height: 1.5; transition: border-color .15s, background .15s; }
+  .opt:hover { border-color: var(--accent2); background: var(--bg3); }
+  .opt.correct { border-color: var(--green); background: rgba(105,219,124,.08); }
+  .opt.wrong { border-color: var(--accent4); background: rgba(255,107,107,.08); }
+  .opt .letter { font-weight: 700; color: var(--muted); min-width: 16px; }
+  .opt.correct .letter { color: var(--green); }
+  .opt.wrong .letter { color: var(--accent4); }
+  .explain { display: none; margin-top: .8rem; padding: .7rem .9rem; background: var(--bg3); border-radius: 8px; font-size: .82rem; line-height: 1.6; color: var(--text); }
+  .explain.show { display: block; }
+  .explain strong { color: var(--accent3); }
+
+  .svg-container { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 1.2rem; margin: 1rem 0; overflow-x: auto; }
+  .svg-label { font-size: .75rem; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin-bottom: .8rem; font-weight: 600; }
+
+  .relation-display { background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; padding: 1rem 1.2rem; font-family: monospace; font-size: .85rem; margin: 1rem 0; overflow-x: auto; }
+  .rel-header { color: var(--accent); font-weight: 700; margin-bottom: .6rem; }
+  .rel-row { color: var(--text); padding: .2rem 0; border-bottom: 1px solid rgba(46,50,72,.5); }
+  .rel-row:last-child { border-bottom: none; }
+  .pk { color: var(--accent3); font-weight: 700; }
+  .fk { color: var(--accent2); }
+
+  .nav-btns { display: flex; justify-content: space-between; align-items: center; margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
+  .btn { padding: .6rem 1.3rem; border-radius: 8px; font-size: .85rem; font-weight: 600; cursor: pointer; border: 1px solid; transition: background .15s; }
+  .btn-outline { border-color: var(--border); color: var(--muted); background: transparent; }
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-primary { border-color: var(--accent); color: var(--bg); background: var(--accent); }
+  .btn-primary:hover { background: rgba(100,255,218,.8); }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a href="index.html">← Study Hub</a>
+  <span style="color:var(--border)">|</span>
+  <h2>📐 Chapter 2 — The Relational Model</h2>
+  <span style="margin-left:auto;font-size:.78rem;color:var(--muted)">Day 1 · Part 1</span>
+</div>
+
+<div class="hero">
+  <h1>The Relational Model</h1>
+  <p>Foundation of everything. If you don't know what a relation really is, your SQL and normalization will always be shaky.</p>
+</div>
+
+<div class="page">
+
+  <!-- SECTION 1: What is a Relation -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-icon">📖</span>
+      <span class="section-title">1 — What Is a Relation?</span>
+      <span class="section-badge">Theory</span>
+    </div>
+
+    <div class="prose">
+      A <strong>relation</strong> is a finite set of tuples drawn from the Cartesian product of domains. In plain terms: it is a table with no duplicate rows and no ordering — but the math behind it matters for understanding operations.
+    </div>
+
+    <div class="concept-grid">
+      <div class="concept-box">
+        <div class="c-title">Domain</div>
+        <div class="c-def">The set of allowed values for an attribute.</div>
+        <div class="c-example">e.g. integers, strings ≤ 20 chars, {M, F}</div>
+      </div>
+      <div class="concept-box">
+        <div class="c-title">Tuple</div>
+        <div class="c-def">One row — one combination of values, one from each domain.</div>
+        <div class="c-example">('Brown', 20, 'Mars', 2, 'technician')</div>
+      </div>
+      <div class="concept-box">
+        <div class="c-title">Schema R</div>
+        <div class="c-def">The named structure — attribute names + their domains.</div>
+        <div class="c-example">Employee(Name, Salary, Project, Budget, Function)</div>
+      </div>
+      <div class="concept-box">
+        <div class="c-title">Instance r</div>
+        <div class="c-def">The actual data — the current set of tuples conforming to schema R.</div>
+        <div class="c-example">Changes with every INSERT / DELETE / UPDATE</div>
+      </div>
+    </div>
+
+    <div class="tip"><strong>Key insight:</strong> A relation is a <em>set</em> — no duplicates, no order. That's why SQL has DISTINCT and ORDER BY as extras; the base model doesn't have them.</div>
+
+    <div class="svg-container">
+      <div class="svg-label">Example relation — Employee table</div>
+      <svg viewBox="0 0 700 220" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:700px;">
+        <defs>
+          <style>
+            .tbl-head { fill: #22263a; }
+            .tbl-row-alt { fill: #1a1d27; }
+            .tbl-row { fill: #16192400; }
+            .h-text { fill: #64ffda; font-size: 12px; font-weight: bold; font-family: monospace; }
+            .d-text { fill: #e8eaf6; font-size: 11px; font-family: monospace; }
+            .pk-text { fill: #f7c948; font-size: 11px; font-family: monospace; font-weight: bold; }
+            .border-line { stroke: #2e3248; stroke-width: 1; }
+          </style>
+        </defs>
+        <!-- Table header -->
+        <rect x="10" y="10" width="680" height="30" rx="6" class="tbl-head"/>
+        <text x="25" y="30" class="h-text">Employee</text>
+        <text x="155" y="30" class="h-text">Salary</text>
+        <text x="255" y="30" class="h-text">Project</text>
+        <text x="380" y="30" class="h-text">Budget</text>
+        <text x="470" y="30" class="h-text">Function</text>
+        <!-- PK indicator -->
+        <text x="25" y="48" fill="#f7c948" font-size="9" font-family="monospace">🔑 PK</text>
+        <!-- Row 1 -->
+        <rect x="10" y="52" width="680" height="28" fill="#1a1d27"/>
+        <text x="25" y="70" class="pk-text">Brown</text>
+        <text x="155" y="70" class="d-text">20</text>
+        <text x="255" y="70" class="d-text">Mars</text>
+        <text x="380" y="70" class="d-text">2</text>
+        <text x="470" y="70" class="d-text">technician</text>
+        <!-- Row 2 -->
+        <rect x="10" y="80" width="680" height="28" fill="#22263a"/>
+        <text x="25" y="98" class="pk-text">Green</text>
+        <text x="155" y="98" class="d-text">35</text>
+        <text x="255" y="98" class="d-text">Jupiter</text>
+        <text x="380" y="98" class="d-text">15</text>
+        <text x="470" y="98" class="d-text">designer</text>
+        <!-- Row 3 -->
+        <rect x="10" y="108" width="680" height="28" fill="#1a1d27"/>
+        <text x="25" y="126" class="pk-text">Brown</text>
+        <text x="155" y="126" class="d-text">20</text>
+        <text x="255" y="126" class="d-text">Saturn</text>
+        <text x="380" y="126" class="d-text">1</text>
+        <text x="470" y="126" class="d-text">technician</text>
+        <!-- Row 4 -->
+        <rect x="10" y="136" width="680" height="28" fill="#22263a"/>
+        <text x="25" y="154" class="pk-text">White</text>
+        <text x="155" y="154" class="d-text">48</text>
+        <text x="255" y="154" class="d-text">Mars</text>
+        <text x="380" y="154" class="d-text">2</text>
+        <text x="470" y="154" class="d-text">director</text>
+        <!-- border lines -->
+        <line x1="10" y1="82" x2="690" y2="82" class="border-line"/>
+        <line x1="140" y1="10" x2="140" y2="165" class="border-line"/>
+        <line x1="240" y1="10" x2="240" y2="165" class="border-line"/>
+        <line x1="365" y1="10" x2="365" y2="165" class="border-line"/>
+        <line x1="455" y1="10" x2="455" y2="165" class="border-line"/>
+        <!-- Annotation -->
+        <text x="25" y="195" fill="#8892b0" font-size="10" font-family="sans-serif">KEY = {Employee, Project} — composite key: neither alone is unique</text>
+        <text x="25" y="210" fill="#f7c948" font-size="10" font-family="sans-serif">⚠ Brown appears twice — because key = Employee+Project, not just Employee alone</text>
+      </svg>
+    </div>
+  </div>
+
+  <!-- SECTION 2: Keys -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-icon">🔑</span>
+      <span class="section-title">2 — Keys (Most Exam-Tested)</span>
+      <span class="section-badge">High Priority</span>
+    </div>
+
+    <table class="key-table">
+      <thead>
+        <tr><th>Key Type</th><th>Definition</th><th>Exam relevance</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>Superkey</code></td><td>Any set of attributes that uniquely identifies every tuple. Not necessarily minimal.</td><td>Conceptual baseline</td></tr>
+        <tr><td><code>Candidate key</code></td><td>A <em>minimal</em> superkey — no attribute can be removed without losing uniqueness.</td><td>May be multiple per table</td></tr>
+        <tr><td><code>Primary key</code></td><td>The chosen candidate key. Underlined in schema notation. Cannot be NULL.</td><td>Direct exam question</td></tr>
+        <tr><td><code>Foreign key</code></td><td>An attribute in table B that references the primary key of table A. Enforces referential integrity.</td><td>FK placement = Trap 3</td></tr>
+      </tbody>
+    </table>
+
+    <div class="warn"><strong>Exam trap:</strong> "In a 1-to-N relationship, where is the foreign key?" → <strong>In the child table (N-side)</strong>. Each child record stores a pointer to its one parent. The parent does NOT store a list.</div>
+
+    <div class="svg-container">
+      <div class="svg-label">Foreign key: Department → Employee (1-to-N)</div>
+      <svg viewBox="0 0 680 160" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:680px;">
+        <!-- Department table -->
+        <rect x="20" y="20" width="230" height="110" rx="8" fill="#1a1d27" stroke="#2e3248" stroke-width="1"/>
+        <rect x="20" y="20" width="230" height="32" rx="8" fill="#22263a"/>
+        <rect x="20" y="44" width="230" height="8" fill="#22263a"/>
+        <text x="35" y="42" fill="#64ffda" font-size="13" font-weight="bold" font-family="sans-serif">DEPARTMENT</text>
+        <text x="35" y="72" fill="#f7c948" font-size="11" font-family="monospace">🔑 DeptCode</text>
+        <text x="35" y="92" fill="#e8eaf6" font-size="11" font-family="monospace">   DeptName</text>
+        <text x="35" y="112" fill="#e8eaf6" font-size="11" font-family="monospace">   Location</text>
+
+        <!-- Employee table -->
+        <rect x="430" y="20" width="230" height="130" rx="8" fill="#1a1d27" stroke="#2e3248" stroke-width="1"/>
+        <rect x="430" y="20" width="230" height="32" rx="8" fill="#22263a"/>
+        <rect x="430" y="44" width="230" height="8" fill="#22263a"/>
+        <text x="445" y="42" fill="#64ffda" font-size="13" font-weight="bold" font-family="sans-serif">EMPLOYEE</text>
+        <text x="445" y="72" fill="#f7c948" font-size="11" font-family="monospace">🔑 EmpCode</text>
+        <text x="445" y="92" fill="#e8eaf6" font-size="11" font-family="monospace">   EmpName</text>
+        <text x="445" y="112" fill="#e8eaf6" font-size="11" font-family="monospace">   Salary</text>
+        <text x="445" y="132" fill="#7c83fd" font-size="11" font-family="monospace">🔗 DeptCode →FK</text>
+
+        <!-- Arrow -->
+        <line x1="250" y1="75" x2="428" y2="130" stroke="#7c83fd" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arr)"/>
+        <defs><marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#7c83fd"/></marker></defs>
+
+        <!-- Label -->
+        <text x="290" y="95" fill="#8892b0" font-size="10" font-family="sans-serif">FK lives in Employee</text>
+        <text x="290" y="108" fill="#8892b0" font-size="10" font-family="sans-serif">(the N/child side)</text>
+      </svg>
+    </div>
+  </div>
+
+  <!-- SECTION 3: NULL Values -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-icon">∅</span>
+      <span class="section-title">3 — NULL Values</span>
+      <span class="section-badge">Watch Out</span>
+    </div>
+    <div class="prose">
+      NULL means <strong>value unknown or not applicable</strong> — it is NOT zero, NOT empty string, NOT false.
+    </div>
+    <div class="concept-grid">
+      <div class="concept-box">
+        <div class="c-title">NULL ≠ 0</div>
+        <div class="c-def">Zero is a known value. NULL means "we don't know."</div>
+      </div>
+      <div class="concept-box">
+        <div class="c-title">NULL in PKs</div>
+        <div class="c-def">A primary key can NEVER be NULL. It must uniquely identify every tuple.</div>
+      </div>
+      <div class="concept-box">
+        <div class="c-title">NULL in FKs</div>
+        <div class="c-def">A foreign key CAN be NULL — it means "no relationship exists for this tuple."</div>
+      </div>
+      <div class="concept-box">
+        <div class="c-title">NULL in JOINs</div>
+        <div class="c-def">Tuples with NULL FK are excluded from INNER JOINs (they have no match).</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 4: Referential Integrity -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-icon">🔗</span>
+      <span class="section-title">4 — Referential Integrity</span>
+      <span class="section-badge">Constraint</span>
+    </div>
+    <div class="prose">
+      Every non-NULL foreign key value in table B must match an existing primary key value in table A. If you try to delete a row from A that is still referenced by B, the DBMS will reject it (or cascade — depending on configuration).
+    </div>
+    <div class="warn"><strong>Exam question (appears in your papers):</strong> "Delete a column used as a foreign key" → Answer: <strong>can violate referential integrity</strong>. You must first remove the FK constraint before dropping the column.</div>
+  </div>
+
+  <!-- SECTION 5: Exam Drill -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-icon">✏️</span>
+      <span class="section-title">5 — Exam Drill (from your past papers)</span>
+      <span class="section-badge">Practice</span>
+    </div>
+
+    <div class="quiz-block">
+      <div class="quiz-q">Q1. In a 1 to N relation where is the foreign key? <span class="source">— database questions.pdf, finall.pdf</span></div>
+      <div class="options">
+        <div class="opt wrong" onclick="answer(this,'wrong','Q1')"><span class="letter">a</span> In the parent table</div>
+        <div class="opt correct" onclick="answer(this,'correct','Q1')"><span class="letter">b</span> In the child table</div>
+        <div class="opt wrong" onclick="answer(this,'wrong','Q1')"><span class="letter">c</span> In either table without specifying parent and child</div>
+        <div class="opt wrong" onclick="answer(this,'wrong','Q1')"><span class="letter">d</span> In both tables</div>
+      </div>
+      <div class="explain" id="exp-Q1">
+        <strong>✅ Answer: b — In the child table (N-side).</strong><br><br>
+        In a 1-to-N relationship, the "N" side is the child. Each child row stores a pointer (FK) to exactly one parent row. Example: Employee (N) stores DeptCode → Department (1). The parent table NEVER stores a list of children's keys.
+      </div>
+    </div>
+
+    <div class="quiz-block">
+      <div class="quiz-q">Q2. Delete a column used as a foreign key: <span class="source">— database questions.pdf, finall.pdf, DB exam (3).pdf</span></div>
+      <div class="options">
+        <div class="opt wrong" onclick="answer(this,'wrong','Q2')"><span class="letter">a</span> Removes the foreign key constraint automatically</div>
+        <div class="opt wrong" onclick="answer(this,'wrong','Q2')"><span class="letter">b</span> Deletes the table containing the foreign key</div>
+        <div class="opt correct" onclick="answer(this,'correct','Q2')"><span class="letter">c</span> Can violate referential integrity</div>
+        <div class="opt wrong" onclick="answer(this,'wrong','Q2')"><span class="letter">d</span> None of the other answers are true</div>
+      </div>
+      <div class="explain" id="exp-Q2">
+        <strong>✅ Answer: c — Can violate referential integrity.</strong><br><br>
+        If you drop a column that other tables are pointing to as a FK, you break those references. The DBMS protects this — you must first drop the FK constraint, then the column. Answer (a) is wrong because the constraint is NOT removed automatically.
+      </div>
+    </div>
+
+    <div class="quiz-block">
+      <div class="quiz-q">Q3. What is a primary key? <span class="source">— finall.pdf Q39</span></div>
+      <div class="options">
+        <div class="opt correct" onclick="answer(this,'correct','Q3')"><span class="letter">a</span> A column that uniquely identifies each record in a table</div>
+        <div class="opt wrong" onclick="answer(this,'wrong','Q3')"><span class="letter">b</span> A column that can have duplicate values</div>
+        <div class="opt wrong" onclick="answer(this,'wrong','Q3')"><span class="letter">c</span> A column used for sorting data in a table</div>
+        <div class="opt wrong" onclick="answer(this,'wrong','Q3')"><span class="letter">d</span> A column that stores the primary information in a table</div>
+      </div>
+      <div class="explain" id="exp-Q3">
+        <strong>✅ Answer: a.</strong><br><br>
+        Primary key = uniquely identifies + cannot be NULL. Options (b), (c), (d) are all wrong — a PK is never about duplicates, sorting, or "primary info." Those are very common misconceptions the exam exploits.
+      </div>
+    </div>
+
+    <div class="quiz-block">
+      <div class="quiz-q">Q4. When creating a foreign key constraint, which is required? <span class="source">— finall.pdf Q35</span></div>
+      <div class="options">
+        <div class="opt correct" onclick="answer(this,'correct','Q4')"><span class="letter">a</span> The referenced column must have the same data type as the foreign key</div>
+        <div class="opt wrong" onclick="answer(this,'wrong','Q4')"><span class="letter">b</span> The foreign key column must be unique</div>
+        <div class="opt wrong" onclick="answer(this,'wrong','Q4')"><span class="letter">c</span> The foreign key column must have an index</div>
+        <div class="opt wrong" onclick="answer(this,'wrong','Q4')"><span class="letter">d</span> All of the above</div>
+      </div>
+      <div class="explain" id="exp-Q4">
+        <strong>✅ Answer: a — Same data type is required.</strong><br><br>
+        The FK and the PK it references must be type-compatible. The FK does NOT need to be unique (many rows can share the same FK value in a 1-N relationship). Indexing is recommended for performance but not required by the constraint rule.
+      </div>
+    </div>
+
+  </div>
+
+  <div class="nav-btns">
+    <a href="index.html"><button class="btn btn-outline">← Study Hub</button></a>
+    <a href="ch3_relational_algebra.html"><button class="btn btn-primary">Next: Ch3 Relational Algebra →</button></a>
+  </div>
+
+</div>
+
+<script>
+function answer(el, type, qid) {
+  const block = el.closest('.quiz-block');
+  block.querySelectorAll('.opt').forEach(o => {
+    o.style.pointerEvents = 'none';
+    if (o.classList.contains('correct')) o.classList.add('correct');
+    if (o === el && type === 'wrong') o.classList.add('wrong');
+  });
+  const exp = document.getElementById('exp-' + qid);
+  if (exp) exp.classList.add('show');
+}
+</script>
+</body>
+</html>

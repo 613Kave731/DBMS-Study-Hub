@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ch3 — Relational Algebra · DBMS Study Hub</title>
+<style>
+  :root {
+    --bg:#0f1117;--bg2:#1a1d27;--bg3:#22263a;--border:#2e3248;
+    --text:#e8eaf6;--muted:#8892b0;--accent:#64ffda;--accent2:#7c83fd;
+    --accent3:#f7c948;--accent4:#ff6b6b;--green:#69db7c;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;}
+  a{color:var(--accent);text-decoration:none;}
+  code{background:var(--bg3);padding:.1rem .4rem;border-radius:4px;font-family:monospace;font-size:.88em;color:var(--accent3);}
+  .topbar{display:flex;align-items:center;gap:1rem;padding:1rem 2rem;border-bottom:1px solid var(--border);background:var(--bg2);}
+  .topbar a{color:var(--muted);font-size:.85rem;}.topbar a:hover{color:var(--accent);}
+  .topbar h2{font-size:1rem;font-weight:700;}
+  .hero{padding:2.5rem 2rem 1.5rem;max-width:900px;margin:0 auto;}
+  .hero h1{font-size:1.9rem;font-weight:700;color:var(--accent2);margin-bottom:.4rem;}
+  .hero p{color:var(--muted);font-size:.95rem;}
+  .page{max-width:900px;margin:0 auto;padding:0 2rem 4rem;}
+  .section{margin-bottom:2.5rem;}
+  .section-header{display:flex;align-items:center;gap:.7rem;margin-bottom:1.2rem;padding-bottom:.6rem;border-bottom:1px solid var(--border);}
+  .section-icon{font-size:1.3rem;}.section-title{font-size:1.15rem;font-weight:700;}
+  .section-badge{font-size:.68rem;padding:.2rem .6rem;border-radius:6px;background:rgba(124,131,253,.1);color:var(--accent2);border:1px solid rgba(124,131,253,.25);font-weight:700;}
+  .prose{font-size:.92rem;line-height:1.75;color:var(--text);margin-bottom:1rem;}
+  .prose strong{color:var(--accent3);}
+  .op-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.8rem;margin:1rem 0;}
+  .op-box{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:1rem;}
+  .op-symbol{font-size:1.6rem;margin-bottom:.4rem;}
+  .op-name{font-size:.78rem;text-transform:uppercase;letter-spacing:.07em;color:var(--accent2);font-weight:700;margin-bottom:.3rem;}
+  .op-def{font-size:.82rem;color:var(--text);line-height:1.5;}
+  .op-type{font-size:.72rem;color:var(--muted);margin-top:.3rem;}
+  .key-table{width:100%;border-collapse:collapse;font-size:.85rem;margin:1rem 0;}
+  .key-table th{background:var(--bg3);color:var(--accent2);padding:.6rem .9rem;text-align:left;font-size:.78rem;letter-spacing:.05em;text-transform:uppercase;border-bottom:1px solid var(--border);}
+  .key-table td{padding:.6rem .9rem;border-bottom:1px solid var(--border);color:var(--text);vertical-align:top;line-height:1.5;}
+  .key-table tr:last-child td{border-bottom:none;}.key-table tr:hover td{background:var(--bg3);}
+  .tip{background:rgba(100,255,218,.07);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;padding:.8rem 1rem;margin:1rem 0;font-size:.85rem;line-height:1.6;}
+  .tip strong{color:var(--accent);}
+  .warn{background:rgba(255,107,107,.07);border-left:3px solid var(--accent4);border-radius:0 8px 8px 0;padding:.8rem 1rem;margin:1rem 0;font-size:.85rem;line-height:1.6;}
+  .warn strong{color:var(--accent4);}
+  .yellow-tip{background:rgba(247,201,72,.07);border-left:3px solid var(--accent3);border-radius:0 8px 8px 0;padding:.8rem 1rem;margin:1rem 0;font-size:.85rem;line-height:1.6;}
+  .yellow-tip strong{color:var(--accent3);}
+  .big-rule{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:1.3rem 1.5rem;margin:1rem 0;}
+  .big-rule .rule-title{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);font-weight:700;margin-bottom:.8rem;}
+  .big-rule .rule-row{display:flex;align-items:flex-start;gap:1rem;padding:.5rem 0;border-bottom:1px solid var(--border);font-size:.85rem;}
+  .big-rule .rule-row:last-child{border-bottom:none;}
+  .big-rule .r-label{min-width:60px;color:var(--accent3);font-weight:700;font-family:monospace;}
+  .big-rule .r-status{min-width:55px;font-size:.72rem;font-weight:700;padding:.15rem .5rem;border-radius:4px;text-align:center;}
+  .r-true{background:rgba(105,219,124,.15);color:var(--green);}
+  .r-false{background:rgba(255,107,107,.15);color:var(--accent4);}
+  .r-text{color:var(--text);line-height:1.5;}
+  .quiz-block{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:1.3rem 1.4rem;margin:1rem 0;}
+  .quiz-q{font-size:.9rem;font-weight:600;color:var(--text);margin-bottom:.9rem;line-height:1.5;}
+  .quiz-q .source{font-size:.72rem;color:var(--muted);font-weight:400;margin-left:.5rem;}
+  .options{display:flex;flex-direction:column;gap:.4rem;}
+  .opt{display:flex;align-items:flex-start;gap:.6rem;padding:.5rem .7rem;border-radius:7px;border:1px solid var(--border);cursor:pointer;font-size:.84rem;line-height:1.5;transition:border-color .15s,background .15s;}
+  .opt:hover{border-color:var(--accent2);background:var(--bg3);}
+  .opt.correct{border-color:var(--green);background:rgba(105,219,124,.08);}
+  .opt.wrong{border-color:var(--accent4);background:rgba(255,107,107,.08);}
+  .opt .letter{font-weight:700;color:var(--muted);min-width:16px;}
+  .opt.correct .letter{color:var(--green);}.opt.wrong .letter{color:var(--accent4);}
+  .explain{display:none;margin-top:.8rem;padding:.7rem .9rem;background:var(--bg3);border-radius:8px;font-size:.82rem;line-height:1.6;color:var(--text);}
+  .explain.show{display:block;}.explain strong{color:var(--accent3);}
+  .svg-container{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:1.2rem;margin:1rem 0;overflow-x:auto;}
+  .svg-label{font-size:.75rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:.8rem;font-weight:600;}
+  .nav-btns{display:flex;justify-content:space-between;align-items:center;margin-top:3rem;padding-top:1.5rem;border-top:1px solid var(--border);}
+  .btn{padding:.6rem 1.3rem;border-radius:8px;font-size:.85rem;font-weight:600;cursor:pointer;border:1px solid;transition:background .15s;}
+  .btn-outline{border-color:var(--border);color:var(--muted);background:transparent;}.btn-outline:hover{border-color:var(--accent);color:var(--accent);}
+  .btn-primary{border-color:var(--accent2);color:var(--bg);background:var(--accent2);}.btn-primary:hover{background:rgba(124,131,253,.8);}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a href="index.html">← Study Hub</a>
+  <span style="color:var(--border)">|</span>
+  <h2>∑ Chapter 3 — Relational Algebra</h2>
+  <span style="margin-left:auto;font-size:.78rem;color:var(--muted)">Day 1 · Part 2</span>
+</div>
+
+<div class="hero">
+  <h1>Relational Algebra</h1>
+  <p>The formal query language underneath SQL. Your exam tests it through "select the wrong answer" MCQ — know every operator cold.</p>
+</div>
+
+<div class="page">
+
+  <!-- OP OVERVIEW -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-icon">⚙️</span>
+      <span class="section-title">1 — The 6 Core Operations</span>
+      <span class="section-badge">Theory</span>
+    </div>
+
+    <div class="prose"><strong>Unary operators</strong> take one relation as input:</div>
+    <div class="op-grid">
+      <div class="op-box">
+        <div class="op-symbol">σ</div>
+        <div class="op-name">Selection</div>
+        <div class="op-def">Filters <em>rows</em> matching a condition. Horizontal cut. Output has same schema as input.</div>
+        <div class="op-type">Unary · Monadic</div>
+      </div>
+      <div class="op-box">
+        <div class="op-symbol">π</div>
+        <div class="op-name">Projection</div>
+        <div class="op-def">Keeps only listed <em>columns</em>. Vertical cut. Output schema is a SUBSET of input schema.</div>
+        <div class="op-type">Unary · Monadic</div>
+      </div>
+      <div class="op-box">
+        <div class="op-symbol">ρ</div>
+        <div class="op-name">Renaming</div>
+        <div class="op-def">Renames attributes or the relation itself. Used before operations requiring same names.</div>
+        <div class="op-type">Unary · Monadic</div>
+      </div>
+    </div>
+
+    <div class="prose" style="margin-top:1rem;"><strong>Binary operators</strong> take two relations as input:</div>
+    <div class="op-grid">
+      <div class="op-box">
+        <div class="op-symbol">∪ ∩ −</div>
+        <div class="op-name">Set Operations</div>
+        <div class="op-def">Union, Intersection, Difference. Require <em>union-compatible</em> operands: same number of attributes, compatible domains.</div>
+        <div class="op-type">Binary · Union-compatible required</div>
+      </div>
+      <div class="op-box">
+        <div class="op-symbol">×</div>
+        <div class="op-name">Cartesian Product</div>
+        <div class="op-def">All combinations of all tuples. |R×S| = |R| × |S|. Foundation of join.</div>
+        <div class="op-type">Binary · Any two relations</div>
+      </div>
+      <div class="op-box">
+        <div class="op-symbol">⋈</div>
+        <div class="op-name">Join</div>
+        <div class="op-def">Combines tuples from two relations based on a matching condition. Multiple flavors (natural, equi, outer).</div>
+        <div class="op-type">Binary · Various forms</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROJECTION — THE EXAM QUESTION -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-icon">⚠️</span>
+      <span class="section-title">2 — The Projection: Exam's Favourite Wrong-Answer Question</span>
+      <span class="section-badge">🔥 Appears in EVERY exam</span>
+    </div>
+
+    <div class="prose">This question appears <strong>word-for-word in all 3 of your exam files</strong>. You need to know which statement about projection is <em>wrong</em>.</div>
+
+    <div class="big-rule">
+      <div class="rule-title">Projection — True or False?</div>
+      <div class="rule-row">
+        <span class="r-label">Statement A</span>
+        <span class="r-status r-true">TRUE ✓</span>
+        <span class="r-text"><strong>Is a monadic operator</strong> — projection takes exactly ONE relation as input. It is unary/monadic.</span>
+      </div>
+      <div class="rule-row">
+        <span class="r-label">Statement B</span>
+        <span class="r-status r-false">FALSE ✗</span>
+        <span class="r-text"><strong>Has the same schema as the operand</strong> — THIS IS THE WRONG ANSWER. Projection REMOVES columns, so the output schema has FEWER attributes than the input. Schema changes.</span>
+      </div>
+      <div class="rule-row">
+        <span class="r-label">Statement C</span>
+        <span class="r-status r-true">TRUE ✓</span>
+        <span class="r-text"><strong>Does a vertical decomposition</strong> — it slices columns (vertical), while selection slices rows (horizontal).</span>
+      </div>
+      <div class="rule-row">
+        <span class="r-label">Statement D</span>
+        <span class="r-status r-true">TRUE ✓</span>
+        <span class="r-text"><strong>Contains tuples to which all tuples of the operand contribute</strong> — every original row contributes to the output (even if some merge due to duplicate elimination).</span>
+      </div>
+    </div>
+
+    <div class="warn"><strong>The answer is always B.</strong> The projection changes the schema — it does NOT preserve the same schema as the operand. Memorise this.</div>
+
+    <div class="svg-container">
+      <div class="svg-label">Projection π visualised — vertical cut</div>
+      <svg viewBox="0 0 680 180" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:680px;">
+        <!-- Original table -->
+        <rect x="10" y="10" width="280" height="160" rx="8" fill="#1a1d27" stroke="#2e3248"/>
+        <rect x="10" y="10" width="280" height="30" rx="8" fill="#22263a"/>
+        <rect x="10" y="32" width="280" height="8" fill="#22263a"/>
+        <text x="25" y="31" fill="#8892b0" font-size="11" font-family="monospace">Employee(Name, Salary, Dept)</text>
+        <!-- highlight cols -->
+        <rect x="11" y="40" width="85" height="130" rx="0" fill="rgba(124,131,253,0.12)"/>
+        <rect x="175" y="40" width="114" height="130" rx="0" fill="rgba(124,131,253,0.12)"/>
+        <text x="25" y="55" fill="#f7c948" font-size="11" font-family="monospace">Name</text>
+        <text x="110" y="55" fill="#8892b0" font-size="11" font-family="monospace">Salary</text>
+        <text x="175" y="55" fill="#f7c948" font-size="11" font-family="monospace">Dept</text>
+        <line x1="10" y1="60" x2="290" y2="60" stroke="#2e3248"/>
+        <text x="25" y="78" fill="#e8eaf6" font-size="11" font-family="monospace">Brown</text>
+        <text x="110" y="78" fill="#8892b0" font-size="11" font-family="monospace">20</text>
+        <text x="175" y="78" fill="#e8eaf6" font-size="11" font-family="monospace">Mars</text>
+        <text x="25" y="100" fill="#e8eaf6" font-size="11" font-family="monospace">Green</text>
+        <text x="110" y="100" fill="#8892b0" font-size="11" font-family="monospace">35</text>
+        <text x="175" y="100" fill="#e8eaf6" font-size="11" font-family="monospace">Jupiter</text>
+        <text x="25" y="122" fill="#e8eaf6" font-size="11" font-family="monospace">White</text>
+        <text x="110" y="122" fill="#8892b0" font-size="11" font-family="monospace">48</text>
+        <text x="175" y="122" fill="#e8eaf6" font-size="11" font-family="monospace">Mars</text>
+        <text x="25" y="144" fill="#e8eaf6" font-size="11" font-family="monospace">Neri</text>
+        <text x="110" y="144" fill="#8892b0" font-size="11" font-family="monospace">55</text>
+        <text x="175" y="144" fill="#e8eaf6" font-size="11" font-family="monospace">Jupiter</text>
+        <!-- Arrow -->
+        <text x="305" y="95" fill="#64ffda" font-size="24" font-family="monospace">→</text>
+        <text x="295" y="110" fill="#64ffda" font-size="10" font-family="sans-serif">π(Name, Dept)</text>
+        <!-- Result table -->
+        <rect x="390" y="10" width="180" height="160" rx="8" fill="#1a1d27" stroke="#64ffda" stroke-width="1.5"/>
+        <rect x="390" y="10" width="180" height="30" rx="8" fill="#1f3530"/>
+        <rect x="390" y="32" width="180" height="8" fill="#1f3530"/>
+        <text x="405" y="31" fill="#64ffda" font-size="11" font-family="monospace">Result(Name, Dept)</text>
+        <text x="405" y="55" fill="#f7c948" font-size="11" font-family="monospace">Name</text>
+        <text x="475" y="55" fill="#f7c948" font-size="11" font-family="monospace">Dept</text>
+        <line x1="390" y1="60" x2="570" y2="60" stroke="#64ffda" stroke-width=".5"/>
+        <text x="405" y="78" fill="#e8eaf6" font-size="11" font-family="monospace">Brown</text>
+        <text x="475" y="78" fill="#e8eaf6" font-size="11" font-family="monospace">Mars</text>
+        <text x="405" y="100" fill="#e8eaf6" font-size="11" font-family="monospace">Green</text>
+        <text x="475" y="100" fill="#e8eaf6" font-size="11" font-family="monospace">Jupiter</text>
+        <text x="405" y="122" fill="#e8eaf6" font-size="11" font-family="monospace">White</text>
+        <text x="475" y="122" fill="#e8eaf6" font-size="11" font-family="monospace">Mars</text>
+        <text x="405" y="144" fill="#e8eaf6" font-size="11" font-family="monospace">Neri</text>
+        <text x="475" y="144" fill="#e8eaf6" font-size="11" font-family="monospace">Jupiter</text>
+        <!-- Schema different label -->
+        <text x="390" y="175" fill="#ff6b6b" font-size="10" font-family="sans-serif">Schema changed: Salary removed ✗ not same as operand</text>
+      </svg>
+    </div>
+  </div>
+
+  <!-- JOIN SECTION -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-icon">⋈</span>
+      <span class="section-title">3 — Join Types & Tuple Count Rules</span>
+      <span class="section-badge">🔥 Appears in every exam</span>
+    </div>
+
+    <table class="key-table">
+      <thead><tr><th>Join Type</th><th>Returns</th><th>Exam answer when asked</th></tr></thead>
+      <tbody>
+        <tr><td><code>Natural join ⋈</code></td><td>Rows where shared-attribute values match; shared column appears once</td><td>Listed as valid option, sometimes correct</td></tr>
+        <tr><td><code>Equi-join</code></td><td>Rows where specified columns are equal; both columns kept</td><td><strong>"Which join returns rows with matching values?" → equi-join</strong></td></tr>
+        <tr><td><code>Outer join</code></td><td>All rows from one or both sides; NULLs for non-matching</td><td>Distractor — usually wrong answer for matching</td></tr>
+        <tr><td><code>Cartesian product ×</code></td><td>All combinations, no condition — |R|×|S| tuples</td><td>Basis: join result can never exceed this</td></tr>
+      </tbody>
+    </table>
+
+    <div class="big-rule" style="margin-top:1.2rem;">
+      <div class="rule-title">JOIN Tuple Count — True or False? (direct exam question)</div>
+      <div class="rule-row">
+        <span class="r-label">Rule 1</span>
+        <span class="r-status r-true">TRUE ✓</span>
+        <span class="r-text">Result has between <strong>0 and |R1| × |R2|</strong> tuples (worst case = full cartesian product)</span>
+      </div>
+      <div class="rule-row">
+        <span class="r-label">Rule 2</span>
+        <span class="r-status r-true">TRUE ✓</span>
+        <span class="r-text">Result has between <strong>0 and |R1|</strong> tuples if the join involves an R2 key (each R1 row matches at most ONE R2 row)</span>
+      </div>
+      <div class="rule-row">
+        <span class="r-label">Rule 3</span>
+        <span class="r-status r-true">TRUE ✓</span>
+        <span class="r-text">Result has <strong>exactly |R1|</strong> tuples if R2 key + referential integrity (every R1 row is guaranteed a match)</span>
+      </div>
+      <div class="rule-row" style="background:rgba(255,107,107,.05);">
+        <span class="r-label">TRAP ✗</span>
+        <span class="r-status r-false">FALSE ✗</span>
+        <span class="r-text"><strong>"Between 0 and |R1|²"</strong> — This is the WRONG ANSWER your exam uses. The maximum is |R1| × |R2|, not |R1|². The trap replaces |R2| with |R1|.</span>
+      </div>
+    </div>
+
+    <div class="yellow-tip"><strong>Memory trick:</strong> Max tuples = product of BOTH sizes. The trap says "square of one size." If you see |R1|² — it's always wrong.</div>
+
+    <div class="svg-container">
+      <div class="svg-label">Equi-join — rows where Customer.id = Order.customer_id</div>
+      <svg viewBox="0 0 680 200" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:680px;">
+        <defs><marker id="arr2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#64ffda"/></marker></defs>
+        <!-- Customer -->
+        <rect x="10" y="10" width="200" height="130" rx="8" fill="#1a1d27" stroke="#2e3248"/>
+        <rect x="10" y="10" width="200" height="28" rx="8" fill="#22263a"/>
+        <text x="22" y="28" fill="#7c83fd" font-size="12" font-weight="bold" font-family="sans-serif">CUSTOMER</text>
+        <text x="22" y="54" fill="#f7c948" font-size="10" font-family="monospace">id   name</text>
+        <line x1="10" y1="58" x2="210" y2="58" stroke="#2e3248"/>
+        <text x="22" y="74" fill="#e8eaf6" font-size="10" font-family="monospace">1    Alice</text>
+        <text x="22" y="90" fill="#e8eaf6" font-size="10" font-family="monospace">2    Bob</text>
+        <text x="22" y="106" fill="#e8eaf6" font-size="10" font-family="monospace">3    Carol</text>
+        <text x="22" y="122" fill="#8892b0" font-size="10" font-family="monospace">4    Dave  (no orders)</text>
+        <!-- Order -->
+        <rect x="260" y="10" width="200" height="130" rx="8" fill="#1a1d27" stroke="#2e3248"/>
+        <rect x="260" y="10" width="200" height="28" rx="8" fill="#22263a"/>
+        <text x="272" y="28" fill="#7c83fd" font-size="12" font-weight="bold" font-family="sans-serif">ORDER</text>
+        <text x="272" y="54" fill="#f7c948" font-size="10" font-family="monospace">oid  cust_id  amount</text>
+        <line x1="260" y1="58" x2="460" y2="58" stroke="#2e3248"/>
+        <text x="272" y="74" fill="#e8eaf6" font-size="10" font-family="monospace">101  1        150</text>
+        <text x="272" y="90" fill="#e8eaf6" font-size="10" font-family="monospace">102  2        80</text>
+        <text x="272" y="106" fill="#e8eaf6" font-size="10" font-family="monospace">103  1        220</text>
+        <text x="272" y="122" fill="#e8eaf6" font-size="10" font-family="monospace">104  3        60</text>
+        <!-- Arrow -->
+        <text x="466" y="80" fill="#64ffda" font-size="20" font-family="monospace">→</text>
+        <text x="458" y="95" fill="#64ffda" font-size="9" font-family="sans-serif">equi-join</text>
+        <text x="455" y="107" fill="#64ffda" font-size="9" font-family="sans-serif">id=cust_id</text>
+        <!-- Result -->
+        <rect x="510" y="10" width="165" height="155" rx="8" fill="#1a1d27" stroke="#64ffda" stroke-width="1.5"/>
+        <rect x="510" y="10" width="165" height="28" rx="8" fill="#1f3530"/>
+        <text x="522" y="28" fill="#64ffda" font-size="11" font-family="sans-serif" font-weight="bold">RESULT</text>
+        <text x="522" y="54" fill="#f7c948" font-size="10" font-family="monospace">name   oid  amt</text>
+        <line x1="510" y1="58" x2="675" y2="58" stroke="#64ffda" stroke-width=".5"/>
+        <text x="522" y="74" fill="#e8eaf6" font-size="10" font-family="monospace">Alice  101  150</text>
+        <text x="522" y="90" fill="#e8eaf6" font-size="10" font-family="monospace">Alice  103  220</text>
+        <text x="522" y="106" fill="#e8eaf6" font-size="10" font-family="monospace">Bob    102  80</text>
+        <text x="522" y="122" fill="#e8eaf6" font-size="10" font-family="monospace">Carol  104  60</text>
+        <text x="522" y="145" fill="#ff6b6b" font-size="9" font-family="sans-serif">Dave excluded (no FK match)</text>
+        <text x="522" y="158" fill="#8892b0" font-size="9" font-family="sans-serif">4 tuples (0 ≤ n ≤ 4×4=16)</text>
+      </svg>
+    </div>
+  </div>
+
+  <!-- SET OPERATIONS -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-icon">∪</span>
+      <span class="section-title">4 — Set Operations (Union-Compatibility)</span>
+      <span class="section-badge">Theory</span>
+    </div>
+
+    <div class="prose">Union (∪), Intersection (∩), and Difference (−) require <strong>union-compatible</strong> operands: same number of attributes with compatible domains (same types).</div>
+
+    <div class="tip"><strong>Union-compatible ≠ same data:</strong> The relations just need the same structure. They can contain completely different values.</div>
+
+    <table class="key-table">
+      <thead><tr><th>Operation</th><th>Result</th><th>Union-compatible needed?</th></tr></thead>
+      <tbody>
+        <tr><td><code>R ∪ S</code></td><td>All tuples in R or S (duplicates removed)</td><td>✅ Yes</td></tr>
+        <tr><td><code>R ∩ S</code></td><td>Tuples in BOTH R and S</td><td>✅ Yes</td></tr>
+        <tr><td><code>R − S</code></td><td>Tuples in R but NOT in S</td><td>✅ Yes</td></tr>
+        <tr><td><code>R × S</code></td><td>All combinations (Cartesian product)</td><td>❌ Not required</td></tr>
+        <tr><td><code>R ⋈ S</code></td><td>Joined tuples matching condition</td><td>❌ Not required</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- EXAM DRILL -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-icon">✏️</span>
+      <span class="section-title">5 — Exam Drill</span>
+      <span class="section-badge">Practice</span>
+    </div>
+
+    <div class="quiz-block">
+      <div class="quiz-q">Q1. Select the WRONG answer. The projection: <span class="source">— All 3 exam files, appears every time</span></div>
+      <div class="options">
+        <div class="opt wrong" onclick="answer(this,'wrong','A1')"><span class="letter">a</span> Is a monadic operator</div>
+        <div class="opt correct" onclick="answer(this,'correct','A1')"><span class="letter">b</span> Has the same schema as the operand</div>
+        <div class="opt wrong" onclick="answer(this,'wrong','A1')"><span class="letter">c</span> Does a vertical decomposition</div>
+        <div class="opt wrong" onclick="answer(this,'wrong','A1')"><span class="letter">d</span> Contains tuples to which all tuples of the operand contribute</div>
+      </div>
+      <div class="explain" id="exp-A1">
+        <strong>✅ Wrong statement = b.</strong><br><br>
+        Projection CHANGES the schema — it removes columns. The output has fewer attributes than the input. This is the most reliable MCQ answer in your entire exam set. Memorise it like your own name.
+      </div>
+    </div>
+
+    <div class="quiz-block">
+      <div class="quiz-q">Q2. Select the WRONG answer about the JOIN of R1 and R2: <span class="source">— database questions.pdf, finall.pdf</span></div>
+      <div class="options">
+        <div class="opt wrong" onclick="answer(this,'wrong','A2')"><span class="letter">a</span> Contains a number of tuples between zero and |R1| × |R2|</div>
+        <div class="opt wrong" onclick="answer(this,'wrong','A2')"><span class="letter">b</span> Contains exactly |R1| tuples if it involves an R2 key and referential integrity holds</div>
+        <div class="opt correct" onclick="answer(this,'correct','A2')"><span class="letter">c</span> Contains a number of tuples between zero and |R1|²</div>
+        <div class="opt wrong" onclick="answer(this,'wrong','A2')"><span class="letter">d</span> Contains between zero and |R1| tuples if it involves an R2 key</div>
+      </div>
+      <div class="explain" id="exp-A2">
+        <strong>✅ Wrong statement = c.</strong><br><br>
+        The maximum is |R1| × |R2| (the full Cartesian product), NOT |R1|². The trap replaces |R2| with |R1|. This exact question appears in database questions.pdf (Q5) and finall.pdf.
+      </div>
+    </div>
+
+    <div class="quiz-block">
+      <div class="quiz-q">Q3. Which type of join returns the rows that have matching values? <span class="source">— database questions.pdf, finall.pdf Q2</span></div>
+      <div class="options">
+        <div class="opt wrong" onclick="answer(this,'wrong','A3')"><span class="letter">a</span> All other answers are correct</div>
+        <div class="opt correct" onclick="answer(this,'correct','A3')"><span class="letter">b</span> Equi-join</div>
+        <div class="opt wrong" onclick="answer(this,'wrong','A3')"><span class="letter">c</span> Outer join</div>
+        <div class="opt wrong" onclick="answer(this,'wrong','A3')"><span class="letter">d</span> Natural join</div>
+      </div>
+      <div class="explain" id="exp-A3">
+        <strong>✅ Answer: b — equi-join.</strong><br><br>
+        Equi-join returns rows where a specified column in R1 equals a specified column in R2. Outer join returns non-matching rows too (with NULLs). Natural join is similar but merges the join column — the exam distinguishes them. Answer (a) "all are correct" is a classic distractor.
+      </div>
+    </div>
+
+    <div class="quiz-block">
+      <div class="quiz-q">Q4. Union-compatibility requires that two relations: <span class="source">— Chapter 3 theory</span></div>
+      <div class="options">
+        <div class="opt wrong" onclick="answer(this,'wrong','A4')"><span class="letter">a</span> Have the same number of rows</div>
+        <div class="opt correct" onclick="answer(this,'correct','A4')"><span class="letter">b</span> Have the same number of attributes with compatible domains</div>
+        <div class="opt wrong" onclick="answer(this,'wrong','A4')"><span class="letter">c</span> Share at least one common attribute</div>
+        <div class="opt wrong" onclick="answer(this,'wrong','A4')"><span class="letter">d</span> Were created from the same base table</div>
+      </div>
+      <div class="explain" id="exp-A4">
+        <strong>✅ Answer: b.</strong><br><br>
+        Union-compatibility is about STRUCTURE (same arity + compatible attribute types), NOT data content (not same rows). Having shared attributes (c) is what join needs, not union. Relations from different base tables are fine (d is wrong).
+      </div>
+    </div>
+
+  </div>
+
+  <div class="nav-btns">
+    <a href="ch2_relational_model.html"><button class="btn btn-outline">← Ch2: Relational Model</button></a>
+    <a href="ch4_sql.html"><button class="btn btn-primary">Next: Ch4 SQL →</button></a>
+  </div>
+
+</div>
+
+<script>
+function answer(el, type, qid) {
+  const block = el.closest('.quiz-block');
+  block.querySelectorAll('.opt').forEach(o => {
+    o.style.pointerEvents = 'none';
+    if (o.classList.contains('correct')) o.classList.add('correct');
+    if (o === el && type === 'wrong') o.classList.add('wrong');
+  });
+  const exp = document.getElementById('exp-' + qid);
+  if (exp) exp.classList.add('show');
+}
+</script>
+</body>
+</html>

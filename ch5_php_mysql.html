@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PHP/MySQL · DBMS Study Hub</title>
+<style>
+  :root{--bg:#0f1117;--bg2:#1a1d27;--bg3:#22263a;--border:#2e3248;--text:#e8eaf6;--muted:#8892b0;--accent:#64ffda;--accent2:#7c83fd;--accent3:#f7c948;--accent4:#ff6b6b;--green:#69db7c;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;}
+  a{color:var(--accent);text-decoration:none;}
+  code{background:var(--bg3);padding:.1rem .4rem;border-radius:4px;font-family:monospace;font-size:.88em;color:var(--accent3);}
+  .topbar{display:flex;align-items:center;gap:1rem;padding:1rem 2rem;border-bottom:1px solid var(--border);background:var(--bg2);}
+  .topbar a{color:var(--muted);font-size:.85rem;}.topbar a:hover{color:var(--accent);}
+  .hero{padding:2.5rem 2rem 1.5rem;max-width:900px;margin:0 auto;}
+  .hero h1{font-size:1.9rem;font-weight:700;color:#ffa94d;margin-bottom:.4rem;}
+  .hero p{color:var(--muted);font-size:.95rem;}
+  .page{max-width:900px;margin:0 auto;padding:0 2rem 4rem;}
+  .section{margin-bottom:2.5rem;}
+  .section-header{display:flex;align-items:center;gap:.7rem;margin-bottom:1.2rem;padding-bottom:.6rem;border-bottom:1px solid var(--border);}
+  .section-title{font-size:1.15rem;font-weight:700;}
+  .section-badge{font-size:.68rem;padding:.2rem .6rem;border-radius:6px;background:rgba(255,169,77,.1);color:#ffa94d;border:1px solid rgba(255,169,77,.25);font-weight:700;}
+  .prose{font-size:.92rem;line-height:1.75;margin-bottom:1rem;}.prose strong{color:var(--accent3);}
+  .key-table{width:100%;border-collapse:collapse;font-size:.85rem;margin:1rem 0;}
+  .key-table th{background:var(--bg3);color:#ffa94d;padding:.6rem .9rem;text-align:left;font-size:.78rem;letter-spacing:.05em;text-transform:uppercase;border-bottom:1px solid var(--border);}
+  .key-table td{padding:.6rem .9rem;border-bottom:1px solid var(--border);color:var(--text);vertical-align:top;line-height:1.5;}
+  .key-table tr:last-child td{border-bottom:none;}.key-table tr:hover td{background:var(--bg3);}
+  .warn{background:rgba(255,107,107,.07);border-left:3px solid var(--accent4);border-radius:0 8px 8px 0;padding:.8rem 1rem;margin:1rem 0;font-size:.85rem;line-height:1.6;}.warn strong{color:var(--accent4);}
+  .tip{background:rgba(100,255,218,.07);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;padding:.8rem 1rem;margin:1rem 0;font-size:.85rem;line-height:1.6;}.tip strong{color:var(--accent);}
+  .php-block{background:#0d1117;border:1px solid #30363d;border-radius:10px;padding:1.1rem 1.3rem;margin:1rem 0;font-family:monospace;font-size:.85rem;line-height:1.8;overflow-x:auto;}
+  .kw{color:#ff7b72;font-weight:700;}.fn{color:#d2a8ff;}.str{color:#a5d6ff;}.var{color:#79c0ff;}.cmt{color:#8b949e;font-style:italic;}.num{color:#f0b429;}
+  .quiz-block{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:1.3rem 1.4rem;margin:1rem 0;}
+  .quiz-q{font-size:.9rem;font-weight:600;margin-bottom:.9rem;line-height:1.5;}
+  .quiz-q .source{font-size:.72rem;color:var(--muted);font-weight:400;margin-left:.5rem;}
+  .options{display:flex;flex-direction:column;gap:.4rem;}
+  .opt{display:flex;align-items:flex-start;gap:.6rem;padding:.5rem .7rem;border-radius:7px;border:1px solid var(--border);cursor:pointer;font-size:.84rem;line-height:1.5;transition:border-color .15s,background .15s;}
+  .opt:hover{border-color:#ffa94d;background:var(--bg3);}.opt.correct{border-color:var(--green);background:rgba(105,219,124,.08);}.opt.wrong{border-color:var(--accent4);background:rgba(255,107,107,.08);}
+  .opt .letter{font-weight:700;color:var(--muted);min-width:16px;}.opt.correct .letter{color:var(--green);}.opt.wrong .letter{color:var(--accent4);}
+  .explain{display:none;margin-top:.8rem;padding:.7rem .9rem;background:var(--bg3);border-radius:8px;font-size:.82rem;line-height:1.6;}.explain.show{display:block;}.explain strong{color:var(--accent3);}
+  .nav-btns{display:flex;justify-content:space-between;align-items:center;margin-top:3rem;padding-top:1.5rem;border-top:1px solid var(--border);}
+  .btn{padding:.6rem 1.3rem;border-radius:8px;font-size:.85rem;font-weight:600;cursor:pointer;border:1px solid;transition:background .15s;}
+  .btn-outline{border-color:var(--border);color:var(--muted);background:transparent;}.btn-outline:hover{border-color:var(--accent);color:var(--accent);}
+  .btn-primary{border-color:#ffa94d;color:var(--bg);background:#ffa94d;}.btn-primary:hover{background:rgba(255,169,77,.8);}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a href="index.html">← Study Hub</a><span style="color:var(--border)">|</span>
+  <span style="font-size:1rem;font-weight:700;">🔌 PHP / MySQL Integration</span>
+  <span style="margin-left:auto;font-size:.78rem;color:var(--muted)">Day 2 · Part 2</span>
+</div>
+<div class="hero">
+  <h1>PHP / MySQL</h1>
+  <p>~25–30% of your exam. Includes multiple tricky MCQ about PHP syntax plus a full write-your-own insert.php exercise.</p>
+</div>
+<div class="page">
+
+  <div class="section">
+    <div class="section-header"><span style="font-size:1.3rem">⚠️</span><span class="section-title">1 — PHP Variable & Array Traps</span><span class="section-badge">🔥 MCQ Every Exam</span></div>
+    <div class="warn"><strong>The wrong answer about PHP variables (appears in every exam):</strong> "Must always be preceded by the 'echo' command for the assignment." This is FALSE. echo is for output, not assignment. Variables are assigned with <code>$var = value;</code></div>
+    <table class="key-table">
+      <thead><tr><th>Statement</th><th>True/False</th></tr></thead>
+      <tbody>
+        <tr><td>Variables always start with a dollar sign <code>$</code></td><td style="color:var(--green)">✅ TRUE</td></tr>
+        <tr><td>Variables can start with letters and follow with numbers (e.g. <code>$name1</code>)</td><td style="color:var(--green)">✅ TRUE</td></tr>
+        <tr><td>Variables must not contain single quotes and quotes</td><td style="color:var(--green)">✅ TRUE</td></tr>
+        <tr><td><strong>Variables must always be preceded by the 'echo' command for assignment</strong></td><td style="color:var(--accent4)">❌ FALSE — this is the WRONG answer</td></tr>
+        <tr><td>PHP arrays can contain elements of different types</td><td style="color:var(--green)">✅ TRUE</td></tr>
+        <tr><td>PHP arrays can be defined using the <code>array()</code> command</td><td style="color:var(--green)">✅ TRUE</td></tr>
+        <tr><td><strong>PHP arrays must necessarily contain elements of the same type</strong></td><td style="color:var(--accent4)">❌ FALSE — this is the WRONG answer</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section">
+    <div class="section-header"><span style="font-size:1.3rem">🔌</span><span class="section-title">2 — PHPMyAdmin Trap</span><span class="section-badge">MCQ</span></div>
+    <div class="warn"><strong>The FALSE statement about PHPMyAdmin (exam answer):</strong> "start the web and database service" — PHPMyAdmin is a web front-end for managing MySQL. It does NOT start/stop Apache or MySQL services itself.</div>
+    <div class="tip"><strong>What PHPMyAdmin CAN do (all TRUE):</strong> Manage users, create databases, change data in tables, interact with MySQL through a web interface.</div>
+  </div>
+
+  <div class="section">
+    <div class="section-header"><span style="font-size:1.3rem">🔗</span><span class="section-title">3 — MySQL Connection Parameters</span><span class="section-badge">Exam Q</span></div>
+    <div class="warn"><strong>To connect to MySQL you need to know:</strong> host of the machine with MySQL server, login, password, AND database name. Not just login+password. Not just host+database.</div>
+    <div class="php-block">
+      <span class="var">$servername</span> = <span class="str">"192.168.1.250"</span>;  <span class="cmt">// host</span><br>
+      <span class="var">$username</span> = <span class="str">"administrator"</span>;  <span class="cmt">// login</span><br>
+      <span class="var">$password</span> = <span class="str">"1234!"</span>;         <span class="cmt">// password</span><br>
+      <span class="var">$dbname</span> = <span class="str">"customers"</span>;     <span class="cmt">// database name</span><br>
+      <span class="cmt">// All 4 required!</span>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header"><span style="font-size:1.3rem">📝</span><span class="section-title">4 — Full insert.php (Exam Exercise — write from scratch)</span><span class="section-badge">Practical</span></div>
+    <div class="prose">Your ExamQ Part 3 and DB exam (3) both ask you to write an insert.php that receives form data and inserts into MySQL. Here is the complete annotated solution:</div>
+    <div class="php-block">
+<span class="kw">&lt;?php</span><br>
+<span class="cmt">// 1. Connection parameters</span><br>
+<span class="var">$servername</span> = <span class="str">"192.168.1.250"</span>;<br>
+<span class="var">$username</span> = <span class="str">"administrator"</span>;<br>
+<span class="var">$password</span> = <span class="str">"1234!"</span>;<br>
+<span class="var">$dbname</span> = <span class="str">"customers"</span>;<br><br>
+<span class="cmt">// 2. Create connection</span><br>
+<span class="var">$conn</span> = <span class="kw">new</span> <span class="fn">mysqli</span>(<span class="var">$servername</span>, <span class="var">$username</span>, <span class="var">$password</span>, <span class="var">$dbname</span>);<br><br>
+<span class="cmt">// 3. Check connection</span><br>
+<span class="kw">if</span> (<span class="var">$conn</span>-&gt;connect_error) {<br>
+&nbsp;&nbsp;<span class="fn">die</span>(<span class="str">"Connection failed: "</span> . <span class="var">$conn</span>-&gt;connect_error);<br>
+}<br><br>
+<span class="cmt">// 4. Get data from POST form</span><br>
+<span class="var">$firstName</span> = <span class="var">$_POST</span>[<span class="str">'first_name'</span>];<br>
+<span class="var">$lastName</span> = <span class="var">$_POST</span>[<span class="str">'last_name'</span>];<br>
+<span class="var">$gender</span> = <span class="fn">isset</span>(<span class="var">$_POST</span>[<span class="str">'gender'</span>]) ? <span class="var">$_POST</span>[<span class="str">'gender'</span>] : <span class="str">''</span>;<br>
+<span class="var">$address</span> = <span class="var">$_POST</span>[<span class="str">'address'</span>];<br>
+<span class="var">$emailAddress</span> = <span class="var">$_POST</span>[<span class="str">'email_address'</span>];<br><br>
+<span class="cmt">// 5. Build INSERT query</span><br>
+<span class="var">$sql</span> = <span class="str">"INSERT INTO customers (first_name, last_name, gender, address, email_address)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;VALUES ('</span><span class="var">$firstName</span><span class="str">', '</span><span class="var">$lastName</span><span class="str">', '</span><span class="var">$gender</span><span class="str">', '</span><span class="var">$address</span><span class="str">', '</span><span class="var">$emailAddress</span><span class="str">')"</span>;<br><br>
+<span class="cmt">// 6. Execute and respond</span><br>
+<span class="kw">if</span> (<span class="var">$conn</span>-&gt;<span class="fn">query</span>(<span class="var">$sql</span>) === <span class="kw">TRUE</span>) {<br>
+&nbsp;&nbsp;<span class="kw">echo</span> <span class="str">"Record inserted successfully"</span>;<br>
+} <span class="kw">else</span> {<br>
+&nbsp;&nbsp;<span class="kw">echo</span> <span class="str">"Error: "</span> . <span class="var">$sql</span> . <span class="str">"&lt;br&gt;"</span> . <span class="var">$conn</span>-&gt;error;<br>
+}<br><br>
+<span class="cmt">// 7. Close connection</span><br>
+<span class="var">$conn</span>-&gt;<span class="fn">close</span>();<br>
+<span class="kw">?&gt;</span>
+    </div>
+    <div class="tip"><strong>7 steps to memorise:</strong> params → new mysqli() → check error → $_POST[] → SQL string → $conn->query() → close(). This is the exact pattern your exam marks.</div>
+  </div>
+
+  <div class="section">
+    <div class="section-header"><span style="font-size:1.3rem">✏️</span><span class="section-title">5 — Exam Drill</span><span class="section-badge">Practice</span></div>
+
+    <div class="quiz-block">
+      <div class="quiz-q">Q1. In PHP the variables (select the WRONG answer): <span class="source">— All 3 exam files</span></div>
+      <div class="options">
+        <div class="opt correct" onclick="answer(this,'correct','P1')"><span class="letter">a</span> Must always be preceded by the 'echo' command for the assignment</div>
+        <div class="opt wrong" onclick="answer(this,'wrong','P1')"><span class="letter">b</span> Can start with letters and follow with numbers</div>
+        <div class="opt wrong" onclick="answer(this,'wrong','P1')"><span class="letter">c</span> They must not contain single quotes and quotes</div>
+        <div class="opt wrong" onclick="answer(this,'wrong','P1')"><span class="letter">d</span> Always start with a dollar $</div>
+      </div>
+      <div class="explain" id="exp-P1"><strong>✅ Wrong statement = a.</strong><br><br>echo is for printing/output — it has nothing to do with assignment. Variables are assigned with $var = value; The other three statements are all TRUE about PHP variables.</div>
+    </div>
+
+    <div class="quiz-block">
+      <div class="quiz-q">Q2. Select WRONG answer about PHP arrays: <span class="source">— All 3 exam files</span></div>
+      <div class="options">
+        <div class="opt wrong" onclick="answer(this,'wrong','P2')"><span class="letter">a</span> In PHP, arrays can be explicitly defined</div>
+        <div class="opt correct" onclick="answer(this,'correct','P2')"><span class="letter">b</span> In PHP arrays must necessarily contain elements of the same type</div>
+        <div class="opt wrong" onclick="answer(this,'wrong','P2')"><span class="letter">c</span> In PHP, arrays can also contain elements of different types</div>
+        <div class="opt wrong" onclick="answer(this,'wrong','P2')"><span class="letter">d</span> In PHP arrays can be defined using the array() command</div>
+      </div>
+      <div class="explain" id="exp-P2"><strong>✅ Wrong statement = b.</strong><br><br>PHP arrays are dynamic and can hold mixed types: $arr = [1, "hello", true, 3.14]; This is valid PHP. PHP does NOT enforce type homogeneity in arrays unlike some strictly typed languages.</div>
+    </div>
+
+    <div class="quiz-block">
+      <div class="quiz-q">Q3. PHPMyAdmin allows — one of the following is FALSE: <span class="source">— DB exam (3), database questions.pdf</span></div>
+      <div class="options">
+        <div class="opt wrong" onclick="answer(this,'wrong','P3')"><span class="letter">a</span> Manage users for connection to the database</div>
+        <div class="opt correct" onclick="answer(this,'correct','P3')"><span class="letter">b</span> Start the web and database service</div>
+        <div class="opt wrong" onclick="answer(this,'wrong','P3')"><span class="letter">c</span> Interact with MySQL through a web front-end</div>
+        <div class="opt wrong" onclick="answer(this,'wrong','P3')"><span class="letter">d</span> Create databases</div>
+      </div>
+      <div class="explain" id="exp-P3"><strong>✅ False = b — PHPMyAdmin cannot start services.</strong><br><br>PHPMyAdmin is purely a web client for MySQL. It requires Apache and MySQL to already be running. It cannot start or stop those services itself. That is done by the OS service manager or tools like XAMPP/WAMP control panels.</div>
+    </div>
+
+    <div class="quiz-block">
+      <div class="quiz-q">Q4. To connect to a MySQL database what do you need to know? <span class="source">— All 3 exam files</span></div>
+      <div class="options">
+        <div class="opt wrong" onclick="answer(this,'wrong','P4')"><span class="letter">a</span> Host of the machine with MySQL server and database name (only)</div>
+        <div class="opt wrong" onclick="answer(this,'wrong','P4')"><span class="letter">b</span> Login, password, and database name (only)</div>
+        <div class="opt correct" onclick="answer(this,'correct','P4')"><span class="letter">c</span> Host of the machine with MySQL server, login, password, and database name</div>
+        <div class="opt wrong" onclick="answer(this,'wrong','P4')"><span class="letter">d</span> Machine host with Apache web server, login, password, and database name</div>
+      </div>
+      <div class="explain" id="exp-P4"><strong>✅ Answer: c — all 4 parameters.</strong><br><br>new mysqli($host, $user, $pass, $dbname) — requires all four. Option d is wrong because it says Apache web server, but you connect to the MySQL server, not the web server. Options a and b are incomplete.</div>
+    </div>
+
+    <div class="quiz-block">
+      <div class="quiz-q">Q5. Which PHP statement does NOT allow importing external scripts? <span class="source">— All 3 exam files</span></div>
+      <div class="options">
+        <div class="opt correct" onclick="answer(this,'correct','P5')"><span class="letter">a</span> import</div>
+        <div class="opt wrong" onclick="answer(this,'wrong','P5')"><span class="letter">b</span> include</div>
+        <div class="opt wrong" onclick="answer(this,'wrong','P5')"><span class="letter">c</span> require</div>
+        <div class="opt wrong" onclick="answer(this,'wrong','P5')"><span class="letter">d</span> require_once</div>
+      </div>
+      <div class="explain" id="exp-P5"><strong>✅ Answer: a — import does not exist in PHP.</strong><br><br>PHP uses include, require, include_once, and require_once to load external files. The keyword "import" is from JavaScript (ES modules) or Python — it does NOT exist in PHP.</div>
+    </div>
+
+  </div>
+
+  <div class="nav-btns">
+    <a href="ch4_sql.html"><button class="btn btn-outline">← Ch4: SQL</button></a>
+    <a href="ch6_er_design.html"><button class="btn btn-primary">Next: E-R Design →</button></a>
+  </div>
+</div>
+<script>
+function answer(el,type,qid){
+  const block=el.closest('.quiz-block');
+  block.querySelectorAll('.opt').forEach(o=>{o.style.pointerEvents='none';if(o.classList.contains('correct'))o.classList.add('correct');if(o===el&&type==='wrong')o.classList.add('wrong');});
+  const exp=document.getElementById('exp-'+qid);if(exp)exp.classList.add('show');
+}
+</script>
+</body></html>

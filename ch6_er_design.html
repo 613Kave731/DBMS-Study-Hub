@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ch6 — E-R Design · DBMS Study Hub</title>
+<style>
+  :root{--bg:#0f1117;--bg2:#1a1d27;--bg3:#22263a;--border:#2e3248;--text:#e8eaf6;--muted:#8892b0;--accent:#64ffda;--accent2:#7c83fd;--accent3:#f7c948;--accent4:#ff6b6b;--green:#69db7c;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;}
+  a{color:var(--accent);text-decoration:none;}
+  code{background:var(--bg3);padding:.1rem .4rem;border-radius:4px;font-family:monospace;font-size:.88em;color:var(--accent3);}
+  .topbar{display:flex;align-items:center;gap:1rem;padding:1rem 2rem;border-bottom:1px solid var(--border);background:var(--bg2);}
+  .topbar a{color:var(--muted);font-size:.85rem;}.topbar a:hover{color:var(--accent);}
+  .hero{padding:2.5rem 2rem 1.5rem;max-width:900px;margin:0 auto;}
+  .hero h1{font-size:1.9rem;font-weight:700;color:var(--accent4);margin-bottom:.4rem;}
+  .hero p{color:var(--muted);font-size:.95rem;}
+  .page{max-width:900px;margin:0 auto;padding:0 2rem 4rem;}
+  .section{margin-bottom:2.5rem;}
+  .section-header{display:flex;align-items:center;gap:.7rem;margin-bottom:1.2rem;padding-bottom:.6rem;border-bottom:1px solid var(--border);}
+  .section-title{font-size:1.15rem;font-weight:700;}
+  .section-badge{font-size:.68rem;padding:.2rem .6rem;border-radius:6px;background:rgba(255,107,107,.1);color:var(--accent4);border:1px solid rgba(255,107,107,.25);font-weight:700;}
+  .prose{font-size:.92rem;line-height:1.75;margin-bottom:1rem;}.prose strong{color:var(--accent3);}
+  .key-table{width:100%;border-collapse:collapse;font-size:.85rem;margin:1rem 0;}
+  .key-table th{background:var(--bg3);color:var(--accent4);padding:.6rem .9rem;text-align:left;font-size:.78rem;letter-spacing:.05em;text-transform:uppercase;border-bottom:1px solid var(--border);}
+  .key-table td{padding:.6rem .9rem;border-bottom:1px solid var(--border);color:var(--text);vertical-align:top;line-height:1.5;}
+  .key-table tr:last-child td{border-bottom:none;}.key-table tr:hover td{background:var(--bg3);}
+  .tip{background:rgba(100,255,218,.07);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;padding:.8rem 1rem;margin:1rem 0;font-size:.85rem;line-height:1.6;}.tip strong{color:var(--accent);}
+  .warn{background:rgba(255,107,107,.07);border-left:3px solid var(--accent4);border-radius:0 8px 8px 0;padding:.8rem 1rem;margin:1rem 0;font-size:.85rem;line-height:1.6;}.warn strong{color:var(--accent4);}
+  .yellow-tip{background:rgba(247,201,72,.07);border-left:3px solid var(--accent3);border-radius:0 8px 8px 0;padding:.8rem 1rem;margin:1rem 0;font-size:.85rem;line-height:1.6;}.yellow-tip strong{color:var(--accent3);}
+  .card-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.8rem;margin:1rem 0;}
+  .card-box{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:1rem;text-align:center;}
+  .card-box .card-type{font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;font-weight:700;margin-bottom:.5rem;}
+  .card-box .card-notation{font-size:1.3rem;font-family:monospace;color:var(--accent3);font-weight:700;margin-bottom:.4rem;}
+  .card-box .card-desc{font-size:.8rem;color:var(--text);line-height:1.5;}
+  .er-type-1n{border-color:rgba(100,255,218,.3);}.er-type-1n .card-type{color:var(--accent);}
+  .er-type-11{border-color:rgba(124,131,253,.3);}.er-type-11 .card-type{color:var(--accent2);}
+  .er-type-nn{border-color:rgba(255,107,107,.3);}.er-type-nn .card-type{color:var(--accent4);}
+  .svg-container{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:1.2rem;margin:1rem 0;overflow-x:auto;}
+  .svg-label{font-size:.75rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:.8rem;font-weight:600;}
+  .quiz-block{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:1.3rem 1.4rem;margin:1rem 0;}
+  .quiz-q{font-size:.9rem;font-weight:600;margin-bottom:.9rem;line-height:1.5;}
+  .quiz-q .source{font-size:.72rem;color:var(--muted);font-weight:400;margin-left:.5rem;}
+  .options{display:flex;flex-direction:column;gap:.4rem;}
+  .opt{display:flex;align-items:flex-start;gap:.6rem;padding:.5rem .7rem;border-radius:7px;border:1px solid var(--border);cursor:pointer;font-size:.84rem;line-height:1.5;transition:border-color .15s,background .15s;}
+  .opt:hover{border-color:var(--accent4);background:var(--bg3);}.opt.correct{border-color:var(--green);background:rgba(105,219,124,.08);}.opt.wrong{border-color:var(--accent4);background:rgba(255,107,107,.08);}
+  .opt .letter{font-weight:700;color:var(--muted);min-width:16px;}.opt.correct .letter{color:var(--green);}.opt.wrong .letter{color:var(--accent4);}
+  .explain{display:none;margin-top:.8rem;padding:.7rem .9rem;background:var(--bg3);border-radius:8px;font-size:.82rem;line-height:1.6;}.explain.show{display:block;}.explain strong{color:var(--accent3);}
+  .nav-btns{display:flex;justify-content:space-between;align-items:center;margin-top:3rem;padding-top:1.5rem;border-top:1px solid var(--border);}
+  .btn{padding:.6rem 1.3rem;border-radius:8px;font-size:.85rem;font-weight:600;cursor:pointer;border:1px solid;transition:background .15s;}
+  .btn-outline{border-color:var(--border);color:var(--muted);background:transparent;}.btn-outline:hover{border-color:var(--accent);color:var(--accent);}
+  .btn-primary{border-color:var(--accent4);color:var(--bg);background:var(--accent4);}.btn-primary:hover{background:rgba(255,107,107,.8);}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a href="index.html">← Study Hub</a><span style="color:var(--border)">|</span>
+  <span style="font-size:1rem;font-weight:700;">🗺️ Ch5/6 — E-R Conceptual Design</span>
+  <span style="margin-left:auto;font-size:.78rem;color:var(--muted)">Day 3 · Part 1</span>
+</div>
+<div class="hero">
+  <h1>E-R Conceptual Design</h1>
+  <p>The most-tested topic in your exam — cardinality notation appears 8+ times across all papers. One wrong rule = multiple lost marks.</p>
+</div>
+<div class="page">
+
+  <div class="section">
+    <div class="section-header"><span style="font-size:1.3rem">🎯</span><span class="section-title">1 — THE Critical Rule: Cardinality Notation</span><span class="section-badge">🔥 8+ occurrences</span></div>
+    <div class="warn"><strong>EXAM TRAP #1 — memorise this exactly.</strong><br>The notation (min, max) is placed on the side of the entity, describing how many times THAT entity participates in the relationship.</div>
+    <div class="card-row">
+      <div class="card-box er-type-11">
+        <div class="card-type">One-to-One (1:1)</div>
+        <div class="card-notation">A (1,1) ——— (1,1) B</div>
+        <div class="card-desc">Each A is linked to exactly 1 B. Each B is linked to exactly 1 A.</div>
+      </div>
+      <div class="card-box er-type-1n">
+        <div class="card-type">One-to-Many (1:N)</div>
+        <div class="card-notation">A (1,n) ——— (1,1) B</div>
+        <div class="card-desc">One A links to many B's. Each B links to exactly one A. <strong>The "many" side (B) gets (1,1)!</strong></div>
+      </div>
+      <div class="card-box er-type-nn">
+        <div class="card-type">Many-to-Many (N:N)</div>
+        <div class="card-notation">A (1,n) ——— (1,n) B</div>
+        <div class="card-desc">Many A's link to many B's. Both sides carry (1,n).</div>
+      </div>
+    </div>
+    <div class="yellow-tip"><strong>The counterintuitive rule:</strong> In a 1-to-many relationship A→B, entity A (the "one" side) carries <code>(1,n)</code> and entity B (the "many" side) carries <code>(1,1)</code>. Students get this backwards every time. Think of it this way: B is the child — each child has exactly one parent, so B = (1,1).</div>
+
+    <div class="svg-container">
+      <div class="svg-label">E-R diagram — all three cardinality types</div>
+      <svg viewBox="0 0 680 300" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:680px;">
+        <defs>
+          <style>
+            .ent{fill:#22263a;stroke:#2e3248;stroke-width:1.5;}
+            .rel{fill:#1a1d27;stroke:#7c83fd;stroke-width:1.5;}
+            .et{fill:#e8eaf6;font-size:12px;font-weight:bold;font-family:sans-serif;text-anchor:middle;}
+            .rt{fill:#7c83fd;font-size:11px;font-family:sans-serif;text-anchor:middle;}
+            .ct{fill:#f7c948;font-size:11px;font-family:monospace;font-weight:bold;}
+            .cmt2{fill:#8892b0;font-size:10px;font-family:sans-serif;}
+          </style>
+        </defs>
+        <!-- ROW 1: 1-to-1 -->
+        <rect x="30" y="20" width="120" height="40" rx="6" class="ent"/>
+        <text x="90" y="45" class="et">EMPLOYEE</text>
+        <polygon points="200,30 220,40 200,50" fill="#22263a" stroke="#2e3248" stroke-width="1.5"/>
+        <text x="211" y="44" class="rt">has</text>
+        <rect x="220" y="30" width="80" height="20" transform="rotate(-45,260,40)" rx="0" fill="none"/>
+        <polygon points="200,30 220,40 200,50" fill="#22263a" stroke="#7c83fd" stroke-width="1"/>
+        <rect x="195" y="28" width="90" height="26" rx="4" fill="#1a1d27" stroke="#7c83fd" stroke-width="1"/>
+        <text x="240" y="45" class="rt">MANAGES</text>
+        <line x1="150" y1="40" x2="195" y2="40" stroke="#64ffda" stroke-width="1.5"/>
+        <text x="165" y="35" class="ct">(1,1)</text>
+        <line x1="285" y1="40" x2="340" y2="40" stroke="#64ffda" stroke-width="1.5"/>
+        <text x="300" y="35" class="ct">(1,1)</text>
+        <rect x="340" y="20" width="100" height="40" rx="6" class="ent"/>
+        <text x="390" y="45" class="et">DEPT</text>
+        <text x="90" y="75" class="cmt2">One employee manages one dept</text>
+        <text x="500" y="35" class="cmt2">→ 1-to-1</text>
+        <text x="500" y="50" fill="#7c83fd" font-size="11" font-family="monospace">(1,1)—(1,1)</text>
+
+        <!-- ROW 2: 1-to-N -->
+        <rect x="30" y="120" width="120" height="40" rx="6" class="ent"/>
+        <text x="90" y="145" class="et">CUSTOMER</text>
+        <rect x="195" y="128" width="90" height="26" rx="4" fill="#1a1d27" stroke="#7c83fd" stroke-width="1"/>
+        <text x="240" y="145" class="rt">PLACES</text>
+        <line x1="150" y1="140" x2="195" y2="140" stroke="#64ffda" stroke-width="1.5"/>
+        <text x="158" y="135" class="ct">(1,n)</text>
+        <line x1="285" y1="140" x2="340" y2="140" stroke="#64ffda" stroke-width="1.5"/>
+        <text x="300" y="135" class="ct">(1,1)</text>
+        <rect x="340" y="120" width="100" height="40" rx="6" class="ent"/>
+        <text x="390" y="145" class="et">ORDER</text>
+        <text x="90" y="175" class="cmt2">One customer places many orders</text>
+        <text x="500" y="135" class="cmt2">→ 1-to-N</text>
+        <text x="500" y="150" fill="#64ffda" font-size="11" font-family="monospace">(1,n)—(1,1)</text>
+        <text x="500" y="163" fill="#ff6b6b" font-size="9" font-family="sans-serif">⚠ N-side gets (1,1)!</text>
+
+        <!-- ROW 3: N-to-N -->
+        <rect x="30" y="220" width="120" height="40" rx="6" class="ent"/>
+        <text x="90" y="245" class="et">STUDENT</text>
+        <rect x="195" y="228" width="90" height="26" rx="4" fill="#1a1d27" stroke="#7c83fd" stroke-width="1"/>
+        <text x="240" y="245" class="rt">ATTENDS</text>
+        <line x1="150" y1="240" x2="195" y2="240" stroke="#64ffda" stroke-width="1.5"/>
+        <text x="158" y="235" class="ct">(1,n)</text>
+        <line x1="285" y1="240" x2="340" y2="240" stroke="#64ffda" stroke-width="1.5"/>
+        <text x="300" y="235" class="ct">(1,n)</text>
+        <rect x="340" y="220" width="100" height="40" rx="6" class="ent"/>
+        <text x="390" y="245" class="et">COURSE</text>
+        <text x="90" y="275" class="cmt2">Students attend many courses; courses have many students</text>
+        <text x="500" y="235" class="cmt2">→ N-to-N</text>
+        <text x="500" y="250" fill="#ff6b6b" font-size="11" font-family="monospace">(1,n)—(1,n)</text>
+      </svg>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header"><span style="font-size:1.3rem">📖</span><span class="section-title">2 — ER Model Constructs</span><span class="section-badge">Theory</span></div>
+    <table class="key-table">
+      <thead><tr><th>Construct</th><th>Notation</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Entity</strong></td><td>Rectangle</td><td>A real-world object class with attributes. e.g. EMPLOYEE, COURSE</td></tr>
+        <tr><td><strong>Relationship</strong></td><td>Diamond / Ellipse</td><td>An association between two or more entities. e.g. ATTENDS, MANAGES</td></tr>
+        <tr><td><strong>Attribute</strong></td><td>Oval/text on entity</td><td>A property of an entity. e.g. Name, Salary, Date</td></tr>
+        <tr><td><strong>Identifier (key)</strong></td><td>Underlined attribute</td><td>Attribute(s) that uniquely identify an entity occurrence</td></tr>
+        <tr><td><strong>Cardinality (min,max)</strong></td><td>(0,1) (1,1) (0,n) (1,n)</td><td>How many times an entity participates in a relationship</td></tr>
+      </tbody>
+    </table>
+    <div class="tip"><strong>min=0 means optional</strong> (entity can exist without participating in the relationship). <strong>min=1 means mandatory</strong> (entity must always participate). Your exam's hardest question is about min=0.</div>
+  </div>
+
+  <div class="section">
+    <div class="section-header"><span style="font-size:1.3rem">✏️</span><span class="section-title">3 — Exam Drill (all from your papers)</span><span class="section-badge">Practice</span></div>
+
+    <div class="quiz-block">
+      <div class="quiz-q">Q1. How do you indicate the "one-to-one" relationship between A and B in the E-R scheme? <span class="source">— finall.pdf Q1, database questions.pdf, DB exam (3)</span></div>
+      <div class="options">
+        <div class="opt wrong" onclick="answer(this,'wrong','E1')"><span class="letter">a</span> Inserting the words 1,n next to an entity and 1,n next to the other</div>
+        <div class="opt correct" onclick="answer(this,'correct','E1')"><span class="letter">b</span> Inserting the words 1,1 next to an entity and 1,1 next to the other</div>
+        <div class="opt wrong" onclick="answer(this,'wrong','E1')"><span class="letter">c</span> By inserting the words 0,0 next to one entity and 0,0 next to the other</div>
+        <div class="opt wrong" onclick="answer(this,'wrong','E1')"><span class="letter">d</span> Inserting the words 1,n next to an entity and 1,1 next to the other</div>
+      </div>
+      <div class="explain" id="exp-E1"><strong>✅ Answer: b — (1,1) and (1,1).</strong><br><br>One-to-one: each entity on both sides participates exactly once. Both get (1,1). Option d — (1,n)/(1,1) — is one-to-many, not one-to-one.</div>
+    </div>
+
+    <div class="quiz-block">
+      <div class="quiz-q">Q2. How do you indicate the "one-to-many" relationship between A and B in the E-R scheme? <span class="source">— finall.pdf Q21/Q26/Q28, database questions.pdf</span></div>
+      <div class="options">
+        <div class="opt wrong" onclick="answer(this,'wrong','E2')"><span class="letter">a</span> By inserting 0,0 next to one entity and 0,0 next to the other</div>
+        <div class="opt wrong" onclick="answer(this,'wrong','E2')"><span class="letter">b</span> Inserting 1,1 next to one entity and 1,1 next to the other</div>
+        <div class="opt wrong" onclick="answer(this,'wrong','E2')"><span class="letter">c</span> Inserting 1,n next to an entity and 1,n next to the other</div>
+        <div class="opt correct" onclick="answer(this,'correct','E2')"><span class="letter">d</span> Inserting 1,n next to an entity and 1,1 next to the other</div>
+      </div>
+      <div class="explain" id="exp-E2"><strong>✅ Answer: d — (1,n) and (1,1).</strong><br><br>One-to-many: the "one" side A gets (1,n) — meaning A participates in 1 to many relationship instances. The "many" side B gets (1,1) — meaning each B is linked to exactly one A.<br><br>⚠️ Option c (1,n)/(1,n) is many-to-many, not one-to-many. The most common student mistake.</div>
+    </div>
+
+    <div class="quiz-block">
+      <div class="quiz-q">Q3. In the conceptual schema there is a relationship N-N. What happens in the LOGIC schema? <span class="source">— finall.pdf Q13/Q22, DB exam (3) Q6, database questions.pdf</span></div>
+      <div class="options">
+        <div class="opt correct" onclick="answer(this,'correct','E3')"><span class="letter">a</span> A new table is added containing the primary keys of the two related entities</div>
+        <div class="opt wrong" onclick="answer(this,'wrong','E3')"><span class="letter">b</span> It is not necessary to translate N-N relations in the logic schema</div>
+        <div class="opt wrong" onclick="answer(this,'wrong','E3')"><span class="letter">c</span> The logic schema natively manages N-N relationships</div>
+        <div class="opt wrong" onclick="answer(this,'wrong','E3')"><span class="letter">d</span> A new table is added containing two attributes (not PKs) of the two entities</div>
+      </div>
+      <div class="explain" id="exp-E3"><strong>✅ Answer: a — bridge table with both PKs.</strong><br><br>N-N relationships cannot be directly represented in the relational model. They require a bridge/junction table that holds the primary keys of BOTH entities as foreign keys. Options b and c are completely wrong — N-N MUST be translated. Option d is wrong because it must be the primary keys specifically.</div>
+    </div>
+
+    <div class="quiz-block">
+      <div class="quiz-q">Q4. If an N-N relation is present in the conceptual scheme, how will it be translated in the RESTRUCTURED schema? <span class="source">— DB exam (3) Q6, database questions.pdf</span></div>
+      <div class="options">
+        <div class="opt wrong" onclick="answer(this,'wrong','E4')"><span class="letter">a</span> One entity acquires the identifier of the other</div>
+        <div class="opt correct" onclick="answer(this,'correct','E4')"><span class="letter">b</span> The relationship N,N is transformed into an entity containing the external identifiers of the entities involved</div>
+        <div class="opt wrong" onclick="answer(this,'wrong','E4')"><span class="letter">c</span> The entities participating in the relationship are merged</div>
+        <div class="opt wrong" onclick="answer(this,'wrong','E4')"><span class="letter">d</span> It can be ignored and transposed as-is into the restructured diagram</div>
+      </div>
+      <div class="explain" id="exp-E4"><strong>✅ Answer: b — N-N becomes an entity (bridge entity).</strong><br><br>During ER restructuring, an N-N relationship is promoted to an entity. This new entity contains the identifiers (keys) of both original entities as external identifiers (foreign keys). This bridge entity is then mapped to a table in logical design.</div>
+    </div>
+
+  </div>
+
+  <div class="nav-btns">
+    <a href="ch5_php_mysql.html"><button class="btn btn-outline">← PHP/MySQL</button></a>
+    <a href="ch7_logical_design.html"><button class="btn btn-primary">Next: Logical Design →</button></a>
+  </div>
+</div>
+<script>
+function answer(el,type,qid){
+  const block=el.closest('.quiz-block');
+  block.querySelectorAll('.opt').forEach(o=>{o.style.pointerEvents='none';if(o.classList.contains('correct'))o.classList.add('correct');if(o===el&&type==='wrong')o.classList.add('wrong');});
+  const exp=document.getElementById('exp-'+qid);if(exp)exp.classList.add('show');
+}
+</script>
+</body></html>

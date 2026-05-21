@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ch8 — Normalization & ACID · DBMS Study Hub</title>
+<style>
+  :root{--bg:#0f1117;--bg2:#1a1d27;--bg3:#22263a;--border:#2e3248;--text:#e8eaf6;--muted:#8892b0;--accent:#64ffda;--accent2:#7c83fd;--accent3:#f7c948;--accent4:#ff6b6b;--green:#69db7c;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;}
+  a{color:var(--accent);text-decoration:none;}
+  code{background:var(--bg3);padding:.1rem .4rem;border-radius:4px;font-family:monospace;font-size:.88em;color:var(--accent3);}
+  .topbar{display:flex;align-items:center;gap:1rem;padding:1rem 2rem;border-bottom:1px solid var(--border);background:var(--bg2);}
+  .topbar a{color:var(--muted);font-size:.85rem;}.topbar a:hover{color:var(--accent);}
+  .hero{padding:2.5rem 2rem 1.5rem;max-width:900px;margin:0 auto;}
+  .hero h1{font-size:1.9rem;font-weight:700;color:var(--accent);margin-bottom:.4rem;}
+  .hero p{color:var(--muted);font-size:.95rem;}
+  .page{max-width:900px;margin:0 auto;padding:0 2rem 4rem;}
+  .section{margin-bottom:2.5rem;}
+  .section-header{display:flex;align-items:center;gap:.7rem;margin-bottom:1.2rem;padding-bottom:.6rem;border-bottom:1px solid var(--border);}
+  .section-title{font-size:1.15rem;font-weight:700;}
+  .section-badge{font-size:.68rem;padding:.2rem .6rem;border-radius:6px;background:rgba(100,255,218,.1);color:var(--accent);border:1px solid rgba(100,255,218,.25);font-weight:700;}
+  .prose{font-size:.92rem;line-height:1.75;margin-bottom:1rem;}.prose strong{color:var(--accent3);}
+  .nf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.8rem;margin:1rem 0;}
+  .nf-box{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:1rem;position:relative;}
+  .nf-num{font-size:1.5rem;font-weight:700;margin-bottom:.3rem;}
+  .nf-name{font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;font-weight:700;margin-bottom:.5rem;}
+  .nf-rule{font-size:.8rem;line-height:1.6;color:var(--text);}
+  .nf-1{border-color:rgba(105,219,124,.3);}.nf-1 .nf-num,.nf-1 .nf-name{color:var(--green);}
+  .nf-2{border-color:rgba(247,201,72,.3);}.nf-2 .nf-num,.nf-2 .nf-name{color:var(--accent3);}
+  .nf-3{border-color:rgba(100,255,218,.3);}.nf-3 .nf-num,.nf-3 .nf-name{color:var(--accent);}
+  .nf-bc{border-color:rgba(255,107,107,.3);}.nf-bc .nf-num,.nf-bc .nf-name{color:var(--accent4);}
+  .tip{background:rgba(100,255,218,.07);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;padding:.8rem 1rem;margin:1rem 0;font-size:.85rem;line-height:1.6;}.tip strong{color:var(--accent);}
+  .warn{background:rgba(255,107,107,.07);border-left:3px solid var(--accent4);border-radius:0 8px 8px 0;padding:.8rem 1rem;margin:1rem 0;font-size:.85rem;line-height:1.6;}.warn strong{color:var(--accent4);}
+  .yellow-tip{background:rgba(247,201,72,.07);border-left:3px solid var(--accent3);border-radius:0 8px 8px 0;padding:.8rem 1rem;margin:1rem 0;font-size:.85rem;line-height:1.6;}.yellow-tip strong{color:var(--accent3);}
+  .acid-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:.8rem;margin:1rem 0;}
+  .acid-box{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:1rem 1.1rem;}
+  .acid-letter{font-size:2rem;font-weight:700;margin-bottom:.3rem;}
+  .acid-name{font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;font-weight:700;margin-bottom:.4rem;}
+  .acid-def{font-size:.82rem;line-height:1.6;color:var(--text);}
+  .ac-a{border-color:rgba(100,255,218,.3);}.ac-a .acid-letter,.ac-a .acid-name{color:var(--accent);}
+  .ac-c{border-color:rgba(105,219,124,.3);}.ac-c .acid-letter,.ac-c .acid-name{color:var(--green);}
+  .ac-i{border-color:rgba(124,131,253,.3);}.ac-i .acid-letter,.ac-i .acid-name{color:var(--accent2);}
+  .ac-d{border-color:rgba(247,201,72,.3);}.ac-d .acid-letter,.ac-d .acid-name{color:var(--accent3);}
+  .key-table{width:100%;border-collapse:collapse;font-size:.85rem;margin:1rem 0;}
+  .key-table th{background:var(--bg3);color:var(--accent);padding:.6rem .9rem;text-align:left;font-size:.78rem;letter-spacing:.05em;text-transform:uppercase;border-bottom:1px solid var(--border);}
+  .key-table td{padding:.6rem .9rem;border-bottom:1px solid var(--border);color:var(--text);vertical-align:top;line-height:1.5;}
+  .key-table tr:last-child td{border-bottom:none;}.key-table tr:hover td{background:var(--bg3);}
+  .anomaly-table{width:100%;border-collapse:collapse;font-size:.83rem;margin:1rem 0;}
+  .anomaly-table th{background:var(--bg3);color:var(--accent4);padding:.5rem .8rem;text-align:left;font-size:.76rem;letter-spacing:.05em;text-transform:uppercase;border-bottom:1px solid var(--border);}
+  .anomaly-table td{padding:.5rem .8rem;border-bottom:1px solid var(--border);color:var(--text);font-family:monospace;font-size:.8rem;}
+  .quiz-block{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:1.3rem 1.4rem;margin:1rem 0;}
+  .quiz-q{font-size:.9rem;font-weight:600;margin-bottom:.9rem;line-height:1.5;}
+  .quiz-q .source{font-size:.72rem;color:var(--muted);font-weight:400;margin-left:.5rem;}
+  .options{display:flex;flex-direction:column;gap:.4rem;}
+  .opt{display:flex;align-items:flex-start;gap:.6rem;padding:.5rem .7rem;border-radius:7px;border:1px solid var(--border);cursor:pointer;font-size:.84rem;line-height:1.5;transition:border-color .15s,background .15s;}
+  .opt:hover{border-color:var(--accent);background:var(--bg3);}.opt.correct{border-color:var(--green);background:rgba(105,219,124,.08);}.opt.wrong{border-color:var(--accent4);background:rgba(255,107,107,.08);}
+  .opt .letter{font-weight:700;color:var(--muted);min-width:16px;}.opt.correct .letter{color:var(--green);}.opt.wrong .letter{color:var(--accent4);}
+  .explain{display:none;margin-top:.8rem;padding:.7rem .9rem;background:var(--bg3);border-radius:8px;font-size:.82rem;line-height:1.6;}.explain.show{display:block;}.explain strong{color:var(--accent3);}
+  .nav-btns{display:flex;justify-content:space-between;align-items:center;margin-top:3rem;padding-top:1.5rem;border-top:1px solid var(--border);}
+  .btn{padding:.6rem 1.3rem;border-radius:8px;font-size:.85rem;font-weight:600;cursor:pointer;border:1px solid;transition:background .15s;}
+  .btn-outline{border-color:var(--border);color:var(--muted);background:transparent;}.btn-outline:hover{border-color:var(--accent);color:var(--accent);}
+  .btn-primary{border-color:var(--accent4);color:var(--bg);background:var(--accent4);}.btn-primary:hover{background:rgba(255,107,107,.8);}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a href="index.html">← Study Hub</a><span style="color:var(--border)">|</span>
+  <span style="font-size:1rem;font-weight:700;">⚗️ Chapter 8 — Normalization & ACID</span>
+  <span style="margin-left:auto;font-size:.78rem;color:var(--muted)">Day 3 · Part 3</span>
+</div>
+<div class="hero">
+  <h1>Normalization & ACID</h1>
+  <p>Functional dependencies, 3NF/BCNF, and the ACID acronym. Your exam tests both definitions and application.</p>
+</div>
+<div class="page">
+
+  <div class="section">
+    <div class="section-header"><span style="font-size:1.3rem">🔗</span><span class="section-title">1 — Functional Dependencies</span><span class="section-badge">Foundation</span></div>
+    <div class="prose">A <strong>functional dependency (FD)</strong> A → B means: "for every tuple in the relation, the value of A uniquely determines the value of B." A is the <em>determinant</em>, B is the <em>dependent</em>.</div>
+    <div class="tip"><strong>Example:</strong> In Employee(EmpCode, Name, Salary, Project, Budget):<br>
+    EmpCode → Name, Salary (EmpCode determines Name and Salary)<br>
+    Project → Budget (Project determines Budget)<br>
+    {EmpCode, Project} → Function (composite key determines Function)</div>
+    <div class="yellow-tip"><strong>Why FDs matter for exams:</strong> Normalization is entirely about eliminating "bad" FDs — partial dependencies (2NF) and transitive dependencies (3NF). If you understand FDs, you understand all normal forms.</div>
+  </div>
+
+  <div class="section">
+    <div class="section-header"><span style="font-size:1.3rem">📊</span><span class="section-title">2 — Anomalies: Why We Normalize</span><span class="section-badge">Motivation</span></div>
+    <div class="prose">Your Ch8 example uses this relation — notice Brown appears twice because the key is {Employee, Project}:</div>
+    <table class="anomaly-table">
+      <thead><tr><th>Employee</th><th>Salary</th><th>Project</th><th>Budget</th><th>Function</th></tr></thead>
+      <tbody>
+        <tr><td style="color:#f7c948">Brown</td><td style="color:#f7c948">20</td><td>Mars</td><td>2</td><td>technician</td></tr>
+        <tr><td style="color:#64ffda">Green</td><td style="color:#64ffda">35</td><td>Jupiter</td><td>15</td><td>designer</td></tr>
+        <tr><td style="color:#f7c948">Brown</td><td style="color:#f7c948">20</td><td>Saturn</td><td>1</td><td>technician</td></tr>
+        <tr><td>White</td><td>48</td><td>Mars</td><td>2</td><td>director</td></tr>
+      </tbody>
+    </table>
+    <table class="key-table">
+      <thead><tr><th>Anomaly Type</th><th>Problem</th><th>Example</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Redundancy</strong></td><td>Same data stored multiple times</td><td>Brown's salary=20 stored in every row where Brown works</td></tr>
+        <tr><td><strong>Update anomaly</strong></td><td>Changing one fact requires updating many rows</td><td>Brown gets a raise → must update ALL Brown rows</td></tr>
+        <tr><td><strong>Insert anomaly</strong></td><td>Cannot insert data without unrelated data</td><td>Cannot add a new project without assigning an employee</td></tr>
+        <tr><td><strong>Delete anomaly</strong></td><td>Deleting a row removes unrelated information</td><td>If Brown leaves all projects, we lose Brown's salary info</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section">
+    <div class="section-header"><span style="font-size:1.3rem">⬆️</span><span class="section-title">3 — Normal Forms (1NF → 2NF → 3NF → BCNF)</span><span class="section-badge">Core Theory</span></div>
+
+    <div class="nf-grid">
+      <div class="nf-box nf-1">
+        <div class="nf-num">1NF</div>
+        <div class="nf-name">First Normal Form</div>
+        <div class="nf-rule">All attribute values are atomic (indivisible). No repeating groups. Table has a primary key. All columns contain single values.</div>
+      </div>
+      <div class="nf-box nf-2">
+        <div class="nf-num">2NF</div>
+        <div class="nf-name">Second Normal Form</div>
+        <div class="nf-rule">In 1NF + no partial dependencies. Every non-prime attribute depends on the WHOLE primary key (not just part of it). Relevant only when PK is composite.</div>
+      </div>
+      <div class="nf-box nf-3">
+        <div class="nf-num">3NF</div>
+        <div class="nf-name">Third Normal Form</div>
+        <div class="nf-rule">In 2NF + no transitive dependencies. Every non-prime attribute depends directly on the PK — not through another non-prime attribute.</div>
+      </div>
+      <div class="nf-box nf-bc">
+        <div class="nf-num">BCNF</div>
+        <div class="nf-name">Boyce-Codd NF</div>
+        <div class="nf-rule">Stricter than 3NF. For every FD A → B, A must be a superkey. Eliminates all redundancy from FDs including those involving candidate keys.</div>
+      </div>
+    </div>
+
+    <div class="tip"><strong>For your exam:</strong> The open question about 3NF expects this answer structure:<br>
+    1) Must already be in 2NF (no partial dependencies)<br>
+    2) No transitive dependencies — non-prime attrs depend DIRECTLY on PK<br>
+    3) If A → B and B → C (where B is non-prime), that's a transitive dep — violates 3NF</div>
+
+    <div class="warn"><strong>The example from your Ch8:</strong> Employee → Salary (OK) but Project → Budget is a transitive dependency because Project is part of the composite key {Employee, Project} but Budget depends ONLY on Project, not the full key. This is a partial dependency violation.</div>
+  </div>
+
+  <div class="section">
+    <div class="section-header"><span style="font-size:1.3rem">⚡</span><span class="section-title">4 — ACID Properties</span><span class="section-badge">🔥 Every Exam</span></div>
+
+    <div class="acid-grid">
+      <div class="acid-box ac-a">
+        <div class="acid-letter">A</div>
+        <div class="acid-name">Atomicity</div>
+        <div class="acid-def">A transaction is all-or-nothing. Either ALL operations complete successfully, or NONE of them are applied. No partial transactions.</div>
+      </div>
+      <div class="acid-box ac-c">
+        <div class="acid-letter">C</div>
+        <div class="acid-name">Consistency</div>
+        <div class="acid-def">A transaction takes the database from one valid state to another. All integrity constraints must be satisfied before and after.</div>
+      </div>
+      <div class="acid-box ac-i">
+        <div class="acid-letter">I</div>
+        <div class="acid-name">Isolation</div>
+        <div class="acid-def">Concurrent transactions execute as if they were serial. Intermediate states of a transaction are not visible to other transactions.</div>
+      </div>
+      <div class="acid-box ac-d">
+        <div class="acid-letter">D</div>
+        <div class="acid-name">Durability</div>
+        <div class="acid-def">Once committed, a transaction's changes are permanent — even if the system crashes immediately after. Written to persistent storage.</div>
+      </div>
+    </div>
+
+    <div class="warn"><strong>The exam MCQ:</strong> "What is meant by the acronym ACID?" — The traps replace <strong>Atomicity</strong> with "Accessibility" and <strong>Consistency</strong> with "Confidentiality." The correct answer is always: <strong>Atomicity, Consistency, Isolation, Durability.</strong></div>
+  </div>
+
+  <div class="section">
+    <div class="section-header"><span style="font-size:1.3rem">✏️</span><span class="section-title">5 — Exam Drill</span><span class="section-badge">Practice</span></div>
+
+    <div class="quiz-block">
+      <div class="quiz-q">Q1. What is meant by the acronym ACID? <span class="source">— All 3 exam files, appears 3+ times</span></div>
+      <div class="options">
+        <div class="opt wrong" onclick="answer(this,'wrong','N1')"><span class="letter">a</span> Accessibility, Consistency, Isolation and Durability</div>
+        <div class="opt wrong" onclick="answer(this,'wrong','N1')"><span class="letter">b</span> Atomicity, Confidentiality, Isolation and Durability</div>
+        <div class="opt wrong" onclick="answer(this,'wrong','N1')"><span class="letter">c</span> Accessibility, Confidentiality, Isolation and Durability</div>
+        <div class="opt correct" onclick="answer(this,'correct','N1')"><span class="letter">d</span> Atomicity, Consistency, Isolation and Durability</div>
+      </div>
+      <div class="explain" id="exp-N1"><strong>✅ Answer: d — Atomicity, Consistency, Isolation, Durability.</strong><br><br>The traps are: "Accessibility" instead of Atomicity, and "Confidentiality" instead of Consistency. These are not ACID properties. Accessibility is from AAA security frameworks; Confidentiality is from the CIA security triad — not database transactions.</div>
+    </div>
+
+    <div class="quiz-block">
+      <div class="quiz-q">Q2. Which statement best describes normalization? <span class="source">— finall.pdf Q34</span></div>
+      <div class="options">
+        <div class="opt correct" onclick="answer(this,'correct','N2')"><span class="letter">a</span> The process of dividing a database into smaller tables to reduce redundancy and improve performance</div>
+        <div class="opt wrong" onclick="answer(this,'wrong','N2')"><span class="letter">b</span> The process of integrating tables to minimize data redundancy</div>
+        <div class="opt wrong" onclick="answer(this,'wrong','N2')"><span class="letter">c</span> The process of aggregating related tables into one large table</div>
+        <div class="opt wrong" onclick="answer(this,'wrong','N2')"><span class="letter">d</span> The process of eliminating all relationships in a database</div>
+      </div>
+      <div class="explain" id="exp-N2"><strong>✅ Answer: a — decomposition to reduce redundancy.</strong><br><br>Normalization splits large, poorly-structured tables into smaller, well-structured ones to eliminate anomalies. Option b says "integrating" — that's the opposite (denormalization). Option c says "one large table" — also the opposite. Option d is wrong because normalization preserves relationships through FK constraints.</div>
+    </div>
+
+    <div class="quiz-block">
+      <div class="quiz-q">Q3. Define Third Normal Form (3NF). <span class="source">— database questions.pdf open Q, finall.pdf Q32</span></div>
+      <div class="options">
+        <div class="opt wrong" onclick="answer(this,'wrong','N3')"><span class="letter">a</span> A table with a primary key and no duplicate rows</div>
+        <div class="opt wrong" onclick="answer(this,'wrong','N3')"><span class="letter">b</span> A table where every non-key attribute depends only on part of the primary key</div>
+        <div class="opt correct" onclick="answer(this,'correct','N3')"><span class="letter">c</span> A table in 2NF where every non-prime attribute depends directly and fully on the primary key (no transitive dependencies)</div>
+        <div class="opt wrong" onclick="answer(this,'wrong','N3')"><span class="letter">d</span> A table where every attribute must be unique</div>
+      </div>
+      <div class="explain" id="exp-N3"><strong>✅ Answer: c — 2NF + no transitive dependencies.</strong><br><br>3NF requires: (1) already in 2NF (no partial deps), AND (2) no transitive dependencies — meaning no non-prime attribute X determines another non-prime attribute Y (X → Y where X is not a key). Option b describes a 2NF violation (partial dependency).</div>
+    </div>
+
+    <div class="quiz-block">
+      <div class="quiz-q">Q4. Provide the definition of functional dependencies. <span class="source">— finall.pdf Q23, database questions.pdf</span></div>
+      <div class="options">
+        <div class="opt wrong" onclick="answer(this,'wrong','N4')"><span class="letter">a</span> A dependency between two tables via foreign keys</div>
+        <div class="opt correct" onclick="answer(this,'correct','N4')"><span class="letter">b</span> A relationship where attribute A uniquely determines attribute B — written A → B. A is the determinant, B is the dependent.</div>
+        <div class="opt wrong" onclick="answer(this,'wrong','N4')"><span class="letter">c</span> Any constraint that links two attributes in different tables</div>
+        <div class="opt wrong" onclick="answer(this,'wrong','N4')"><span class="letter">d</span> The rule that primary keys must be unique</div>
+      </div>
+      <div class="explain" id="exp-N4"><strong>✅ Answer: b.</strong><br><br>FD A → B: knowing the value of A always tells you the value of B. If two tuples have the same A value, they must have the same B value. FDs are defined WITHIN a table, not between tables (that's referential integrity). They are the theoretical basis for all normal forms.</div>
+    </div>
+
+  </div>
+
+  <div class="nav-btns">
+    <a href="ch7_logical_design.html"><button class="btn btn-outline">← Logical Design</button></a>
+    <a href="exam_simulator.html"><button class="btn btn-primary">Day 4: Exam Simulator →</button></a>
+  </div>
+</div>
+<script>
+function answer(el,type,qid){
+  const block=el.closest('.quiz-block');
+  block.querySelectorAll('.opt').forEach(o=>{o.style.pointerEvents='none';if(o.classList.contains('correct'))o.classList.add('correct');if(o===el&&type==='wrong')o.classList.add('wrong');});
+  const exp=document.getElementById('exp-'+qid);if(exp)exp.classList.add('show');
+}
+</script>
+</body></html>
