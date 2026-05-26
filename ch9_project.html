@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Project: University Registration System — DBMS Study Hub</title>
+<style>
+:root {
+  --bg: #0f1117; --bg2: #1a1d27; --bg3: #22263a;
+  --border: #2e3248; --text: #e8eaf6; --muted: #8892b0;
+  --accent: #64ffda; --accent2: #7c83fd; --accent3: #f7c948;
+  --accent4: #ff6b6b; --green: #69db7c;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;}
+header{background:var(--bg2);border-bottom:1px solid var(--border);padding:20px 30px;}
+nav{font-size:.85rem;margin-bottom:8px;}
+nav a{color:var(--muted);text-decoration:none;}
+nav a:hover{color:var(--accent);}
+h1{font-size:1.6rem;color:var(--accent);}
+.subtitle{color:var(--muted);font-size:.9rem;margin-top:4px;}
+main{max-width:1000px;margin:30px auto;padding:0 20px 60px;}
+
+/* Section */
+.section{margin-bottom:40px;}
+.section-title{font-size:1.15rem;color:var(--accent2);border-bottom:1px solid var(--border);
+               padding-bottom:10px;margin-bottom:20px;display:flex;align-items:center;gap:10px;}
+.ch-badge{background:var(--bg3);border:1px solid var(--accent2);color:var(--accent2);
+          font-size:.7rem;padding:2px 8px;border-radius:12px;font-weight:700;}
+
+/* Table cards */
+.table-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;}
+.table-card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;
+            padding:16px;transition:border-color .2s;}
+.table-card:hover{border-color:var(--accent2);}
+.table-card h3{color:var(--accent);font-size:.95rem;margin-bottom:6px;font-family:monospace;}
+.table-card .type-badge{display:inline-block;font-size:.7rem;padding:2px 8px;border-radius:10px;
+                        margin-bottom:8px;font-weight:700;}
+.core  {background:#1a2744;color:#7986cb;}
+.junc  {background:#0d2620;color:#4db6ac;}
+.trans {background:#1e0d2e;color:#ce93d8;}
+.org   {background:#2a1200;color:#ff8a65;}
+.table-card p{color:var(--muted);font-size:.82rem;line-height:1.5;}
+.table-card .pk{color:var(--accent3);font-family:monospace;font-size:.78rem;}
+.table-card .fk{color:var(--accent4);font-family:monospace;font-size:.78rem;}
+
+/* ER / rule boxes */
+.rule-box{background:var(--bg2);border-left:3px solid var(--accent3);padding:16px 20px;
+          border-radius:0 8px 8px 0;margin-bottom:14px;}
+.rule-box h4{color:var(--accent3);font-size:.9rem;margin-bottom:6px;}
+.rule-box p{color:var(--muted);font-size:.85rem;}
+.rule-box code{background:var(--bg3);color:var(--accent);padding:1px 5px;border-radius:3px;font-size:.82rem;}
+
+/* ER Mini-diagram */
+.er-strip{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:16px;
+          background:var(--bg3);border-radius:10px;font-size:.82rem;color:var(--muted);margin-bottom:16px;}
+.er-entity{background:var(--bg2);border:1px solid var(--accent2);color:var(--accent2);
+           padding:6px 14px;border-radius:6px;font-weight:700;font-size:.82rem;}
+.er-rel{color:var(--accent3);font-weight:700;}
+.er-junc{background:var(--bg2);border:1px solid #4db6ac;color:#4db6ac;
+         padding:6px 14px;border-radius:6px;font-weight:700;font-size:.82rem;}
+
+/* SQL blocks */
+.sql-block{background:var(--bg3);border-radius:8px;padding:16px;margin:10px 0;
+           border:1px solid var(--border);overflow-x:auto;}
+.sql-block pre{font-family:'Fira Code',monospace;font-size:.82rem;color:#c5cae9;line-height:1.7;}
+.kw{color:var(--accent2);}
+.fn{color:var(--accent);}
+.str{color:var(--accent3);}
+.cmt{color:#546e7a;}
+
+/* MCQ */
+.quiz-block{background:var(--bg2);border:1px solid var(--border);border-radius:10px;
+            padding:20px;margin-bottom:16px;}
+.question{color:var(--text);font-weight:600;margin-bottom:14px;font-size:.92rem;}
+.options{display:flex;flex-direction:column;gap:8px;}
+.opt{padding:10px 14px;background:var(--bg3);border:1px solid var(--border);border-radius:6px;
+     cursor:pointer;font-size:.88rem;color:var(--muted);transition:all .15s;}
+.opt:hover{border-color:var(--accent2);color:var(--text);}
+.opt.correct{background:#0d2a1a;border-color:var(--green);color:var(--green);}
+.opt.wrong{background:#2a0d0d;border-color:var(--accent4);color:var(--accent4);}
+.explanation{display:none;margin-top:12px;padding:10px 14px;background:var(--bg3);
+             border-radius:6px;font-size:.85rem;color:var(--muted);border-left:3px solid var(--green);}
+.explanation.show{display:block;}
+
+/* Trap */
+.trap-card{background:#1e1200;border:1px solid var(--accent3);border-radius:10px;padding:18px;margin-bottom:12px;}
+.trap-card h4{color:var(--accent3);font-size:.9rem;margin-bottom:8px;}
+.trap-card p{color:var(--muted);font-size:.85rem;}
+
+footer{text-align:center;padding:20px;color:var(--muted);font-size:.85rem;border-top:1px solid var(--border);}
+</style>
+</head>
+<body>
+<header>
+  <nav><a href="index.html">← Hub</a></nav>
+  <h1>🎓 Project: University Course Registration System</h1>
+  <p class="subtitle">Full-stack PHP/MySQL project — every table connects to a chapter in your course</p>
+</header>
+<main>
+
+<!-- ── SECTION 1: Project Overview ── -->
+<div class="section">
+  <div class="section-title">📦 What We Built <span class="ch-badge">All Chapters</span></div>
+
+  <div class="er-strip">
+    <div class="er-entity">DEPARTMENT</div>
+    <span class="er-rel">1 ──── N</span>
+    <div class="er-entity">INSTRUCTOR</div>
+    <span class="er-rel">1 ──── N</span>
+    <div class="er-entity">COURSE</div>
+    <span class="er-rel">N ════ N</span>
+    <div class="er-junc">ENROLLMENT</div>
+    <span class="er-rel">N ════ N</span>
+    <div class="er-entity">STUDENT</div>
+  </div>
+  <div class="er-strip">
+    <div class="er-entity">TEACH_ASST</div>
+    <span class="er-rel">N ════ N</span>
+    <div class="er-junc">TA_ASSISTS_INSTR</div>
+    <span class="er-rel">N ════ N</span>
+    <div class="er-entity">INSTRUCTOR</div>
+    &nbsp;&nbsp;|&nbsp;&nbsp;
+    <div class="er-entity">STUDENT</div>
+    <span class="er-rel">N ════ N</span>
+    <div class="er-junc">STUDENT_SCHOLARSHIP</div>
+    <span class="er-rel">N ════ N</span>
+    <div class="er-entity">SCHOLARSHIP</div>
+  </div>
+
+  <div class="table-grid">
+    <div class="table-card"><h3>department</h3><span class="type-badge org">Org Structure</span>
+      <p class="pk">PK: Department_ID</p><p>University departments. Parent of instructor, TA, and course.</p></div>
+    <div class="table-card"><h3>student</h3><span class="type-badge core">Core Entity</span>
+      <p class="pk">PK: Student_ID</p><p>Root entity — no FK. Participates in 2 N-N relationships.</p></div>
+    <div class="table-card"><h3>instructor</h3><span class="type-badge core">Core Entity</span>
+      <p class="pk">PK: Instructor_ID</p><p class="fk">FK: Department_ID</p><p>Belongs to one department (N-side).</p></div>
+    <div class="table-card"><h3>teaching_assistant</h3><span class="type-badge core">Core Entity</span>
+      <p class="pk">PK: TA_ID</p><p class="fk">FK: Department_ID</p><p>Same 1-N pattern as instructor.</p></div>
+    <div class="table-card"><h3>course</h3><span class="type-badge core">Core Entity</span>
+      <p class="pk">PK: Course_ID</p><p class="fk">FK: Department_ID, Instructor_ID</p><p>Two 1-N relationships pointing in.</p></div>
+    <div class="table-card"><h3>enrollment</h3><span class="type-badge junc">Junction (N-N)</span>
+      <p class="pk">PK: (Student_ID, Course_ID)</p><p>Composite PK = Ch7 N-N rule. Has extra attr: Enrollment_Date.</p></div>
+    <div class="table-card"><h3>ta_assists_instructor</h3><span class="type-badge junc">Junction (N-N)</span>
+      <p class="pk">PK: (TA_ID, Instructor_ID)</p><p>Pure junction — no extra attributes beyond FKs.</p></div>
+    <div class="table-card"><h3>grade</h3><span class="type-badge trans">Transaction</span>
+      <p class="pk">PK: Grade_ID</p><p class="fk">FK: Student_ID, Course_ID</p><p>Records an event/outcome like diagnosis in hospital project.</p></div>
+    <div class="table-card"><h3>scholarship</h3><span class="type-badge org">Support Entity</span>
+      <p class="pk">PK: Scholarship_ID</p><p>Standalone entity, equivalent to insurance. No FK.</p></div>
+    <div class="table-card"><h3>student_scholarship</h3><span class="type-badge junc">Junction (N-N)</span>
+      <p class="pk">PK: (Student_ID, Scholarship_ID)</p><p>+ Award_Date. Equivalent to patient_insurance_coverage.</p></div>
+  </div>
+</div>
+
+<!-- ── SECTION 2: Ch6 — E-R Design ── -->
+<div class="section">
+  <div class="section-title">📐 Chapter 6 — Conceptual Design (ER) <span class="ch-badge">Ch6</span></div>
+
+  <div class="rule-box">
+    <h4>Cardinality in this project</h4>
+    <p>Read the ER notation at the entity it sits next to:<br>
+    <code>department (1,N) ────── instructor (1,1)</code> means one department has many instructors, each instructor belongs to exactly one department.</p>
+  </div>
+  <div class="rule-box">
+    <h4>Why 3 junction tables?</h4>
+    <p>Every time you see <strong>N-N</strong> between two entities in the ER model, you must create a third table in the relational model. We have 3 N-N relationships: <code>enrollment</code>, <code>ta_assists_instructor</code>, <code>student_scholarship</code>.</p>
+  </div>
+  <div class="rule-box">
+    <h4>Partial vs Total participation</h4>
+    <p>A student can exist without any enrollment (partial participation = optional).
+    A course must have an instructor (total participation = mandatory) → <code>Instructor_ID NOT NULL</code> in the course table.</p>
+  </div>
+</div>
+
+<!-- ── SECTION 3: Ch7 — Logical Design ── -->
+<div class="section">
+  <div class="section-title">🗺️ Chapter 7 — Logical Design (ER → Tables) <span class="ch-badge">Ch7</span></div>
+
+  <div class="rule-box">
+    <h4>Rule: 1-N → FK on the N-side (child)</h4>
+    <p>Department has many Instructors → FK <code>Department_ID</code> goes in the <code>instructor</code> table, NOT in department.
+    Same for course→instructor, department→TA, department→course.</p>
+  </div>
+  <div class="rule-box">
+    <h4>Rule: N-N → Always 3 tables</h4>
+    <p>Student enrolls in Course → you cannot store this in either student or course. You need a third table <code>enrollment(Student_ID, Course_ID, Enrollment_Date)</code> with a composite PK.</p>
+  </div>
+  <div class="rule-box">
+    <h4>⚠️ Exam trap: 0-N relationship</h4>
+    <p>If the min cardinality is 0 (optional side), like a student who <em>may</em> have a scholarship, you still create 3 tables. The <code>student_scholarship</code> junction handles this — a student row in <code>student</code> with no matching row in <code>student_scholarship</code> means no scholarship. You do NOT add a nullable FK in student.</p>
+  </div>
+
+  <div class="sql-block"><pre>
+<span class="cmt">-- Ch7 Rule demonstrated: N-N gives composite PK</span>
+<span class="kw">CREATE TABLE</span> enrollment (
+  Student_ID   <span class="kw">INT NOT NULL</span>,
+  Course_ID    <span class="kw">INT NOT NULL</span>,
+  Enrollment_Date <span class="kw">DATE NOT NULL</span>,
+  <span class="kw">PRIMARY KEY</span> (Student_ID, Course_ID),   <span class="cmt">-- composite PK</span>
+  <span class="kw">FOREIGN KEY</span> (Student_ID) <span class="kw">REFERENCES</span> student(Student_ID),
+  <span class="kw">FOREIGN KEY</span> (Course_ID)  <span class="kw">REFERENCES</span> course(Course_ID)
+);
+  </pre></div>
+</div>
+
+<!-- ── SECTION 4: Ch8 — Normalization ── -->
+<div class="section">
+  <div class="section-title">🔬 Chapter 8 — Normalization (3NF/BCNF) <span class="ch-badge">Ch8</span></div>
+
+  <div class="rule-box">
+    <h4>Is the course table in 3NF?</h4>
+    <p>FDs: <code>Course_ID → Course_Code, Course_Name, Credits, Semester, Department_ID, Instructor_ID</code><br>
+    All attributes depend only on <code>Course_ID</code> (the whole PK). No transitive dependency → ✅ 3NF.</p>
+  </div>
+  <div class="rule-box">
+    <h4>What would violate 3NF?</h4>
+    <p>If we stored <code>Instructor_Name</code> inside the course table: <code>Course_ID → Instructor_ID → Instructor_Name</code> — that's a transitive dependency. Fix: remove <code>Instructor_Name</code> from course, join to instructor table when needed.</p>
+  </div>
+  <div class="rule-box">
+    <h4>Anomalies we avoided</h4>
+    <p><strong>Update anomaly:</strong> Instructor's office stored once in <code>instructor</code>, not repeated in every course row.<br>
+    <strong>Delete anomaly:</strong> Deleting an enrollment doesn't delete the student or the course.<br>
+    <strong>Insert anomaly:</strong> We can add a department before any instructor is assigned.</p>
+  </div>
+</div>
+
+<!-- ── SECTION 5: Ch4 — SQL ── -->
+<div class="section">
+  <div class="section-title">🗄️ Chapter 4 — SQL in the Project <span class="ch-badge">Ch4</span></div>
+
+  <div class="sql-block"><pre>
+<span class="cmt">-- JOIN across 4 tables — used in doctor_patient_visit equivalent</span>
+<span class="kw">SELECT</span>
+  <span class="fn">CONCAT</span>(s.First_Name, <span class="str">' '</span>, s.Last_Name) <span class="kw">AS</span> Student,
+  c.Course_Code, c.Course_Name,
+  g.Grade_Value, g.Score
+<span class="kw">FROM</span> grade g
+<span class="kw">JOIN</span> student s  <span class="kw">ON</span> g.Student_ID = s.Student_ID
+<span class="kw">JOIN</span> course c   <span class="kw">ON</span> g.Course_ID  = c.Course_ID
+<span class="kw">ORDER BY</span> s.Last_Name, c.Course_Code;
+  </pre></div>
+
+  <div class="sql-block"><pre>
+<span class="cmt">-- GROUP BY + COUNT — how many students per course</span>
+<span class="kw">SELECT</span> c.Course_Name,
+       <span class="fn">COUNT</span>(e.Student_ID) <span class="kw">AS</span> Enrolled
+<span class="kw">FROM</span> course c
+<span class="kw">LEFT JOIN</span> enrollment e <span class="kw">ON</span> c.Course_ID = e.Course_ID
+<span class="kw">GROUP BY</span> c.Course_ID, c.Course_Name
+<span class="kw">ORDER BY</span> Enrolled <span class="kw">DESC</span>;
+  </pre></div>
+
+  <div class="sql-block"><pre>
+<span class="cmt">-- Subquery — students above average GPA</span>
+<span class="kw">SELECT</span> First_Name, Last_Name, GPA
+<span class="kw">FROM</span> student
+<span class="kw">WHERE</span> GPA > (<span class="kw">SELECT</span> <span class="fn">AVG</span>(GPA) <span class="kw">FROM</span> student);
+  </pre></div>
+</div>
+
+<!-- ── SECTION 6: Ch5 — PHP/MySQL ── -->
+<div class="section">
+  <div class="section-title">🐘 Chapter 5 — PHP/MySQL Integration <span class="ch-badge">Ch5</span></div>
+
+  <div class="rule-box">
+    <h4>The 4-param connection (config.php)</h4>
+    <p>Every PHP file starts with <code>require_once 'config.php'</code> which creates the <code>$conn</code> object using:
+    <code>new mysqli($host, $user, $password, $dbname)</code>. Always check <code>$conn->connect_error</code>.</p>
+  </div>
+
+  <div class="sql-block"><pre>
+<span class="cmt">// Prepared statement pattern (every insert/update in the project)</span>
+<span class="kw">$stmt</span> = <span class="kw">$conn</span>->prepare(<span class="str">"INSERT INTO student
+    (First_Name,Last_Name,Email,GPA) VALUES (?,?,?,?)"</span>);
+<span class="kw">$stmt</span>->bind_param(<span class="str">"sssd"</span>, <span class="kw">$fn</span>, <span class="kw">$ln</span>, <span class="kw">$em</span>, <span class="kw">$gpa</span>);
+<span class="kw">$stmt</span>->execute();
+<span class="kw">$stmt</span>->close();
+<span class="cmt">// s = string, i = integer, d = decimal/float</span>
+  </pre></div>
+
+  <div class="rule-box">
+    <h4>⚠️ Exam trap: bind_param type codes</h4>
+    <p><code>s</code> = string, <code>i</code> = integer, <code>d</code> = double/float. GPA is <code>DECIMAL</code> so use <code>d</code>. Foreign keys are integers so use <code>i</code>. A common mistake is using <code>s</code> for all parameters.</p>
+  </div>
+</div>
+
+<!-- ── SECTION 7: Exam Drill ── -->
+<div class="section">
+  <div class="section-title">🧪 Exam Drill — Project-Based Questions</div>
+
+  <div class="quiz-block">
+    <p class="question">Q1. In the university project, where is the FK <code>Department_ID</code> stored for the 1-N relationship between Department and Instructor?</p>
+    <div class="options">
+      <div class="opt correct" onclick="answer(this,'correct','q1')">A) In the <code>instructor</code> table (N-side)</div>
+      <div class="opt" onclick="answer(this,'wrong','q1')">B) In the <code>department</code> table (1-side)</div>
+      <div class="opt" onclick="answer(this,'wrong','q1')">C) In a separate junction table</div>
+      <div class="opt" onclick="answer(this,'wrong','q1')">D) In both tables as a shared key</div>
+    </div>
+    <div class="explanation" id="exp-q1">✅ <strong>A) In instructor (N-side).</strong> Ch7 rule: FK always goes on the N-side. One department has many instructors → <code>instructor</code> stores <code>Department_ID</code>.</div>
+  </div>
+
+  <div class="quiz-block">
+    <p class="question">Q2. The <code>enrollment</code> table has <code>PRIMARY KEY (Student_ID, Course_ID)</code>. What type of key is this?</p>
+    <div class="options">
+      <div class="opt" onclick="answer(this,'wrong','q2')">A) Surrogate key</div>
+      <div class="opt correct" onclick="answer(this,'correct','q2')">B) Composite primary key</div>
+      <div class="opt" onclick="answer(this,'wrong','q2')">C) Foreign key</div>
+      <div class="opt" onclick="answer(this,'wrong','q2')">D) Super key</div>
+    </div>
+    <div class="explanation" id="exp-q2">✅ <strong>B) Composite primary key.</strong> Made of two attributes together. This is Ch7's N-N → 3 tables rule — the junction table gets a composite PK from both foreign keys.</div>
+  </div>
+
+  <div class="quiz-block">
+    <p class="question">Q3. Storing <code>Instructor_Name</code> directly inside the <code>course</code> table would violate which normal form?</p>
+    <div class="options">
+      <div class="opt" onclick="answer(this,'wrong','q3')">A) 1NF</div>
+      <div class="opt" onclick="answer(this,'wrong','q3')">B) 2NF</div>
+      <div class="opt correct" onclick="answer(this,'correct','q3')">C) 3NF</div>
+      <div class="opt" onclick="answer(this,'wrong','q3')">D) BCNF</div>
+    </div>
+    <div class="explanation" id="exp-q3">✅ <strong>C) 3NF.</strong> Transitive dependency: <code>Course_ID → Instructor_ID → Instructor_Name</code>. Non-key attribute depends on another non-key attribute. Fix: join to the instructor table.</div>
+  </div>
+
+  <div class="quiz-block">
+    <p class="question">Q4. Which PHP bind_param string is correct for: <code>(First_Name, Last_Name, GPA, Department_ID)</code>?</p>
+    <div class="options">
+      <div class="opt" onclick="answer(this,'wrong','q4')">A) <code>"ssss"</code></div>
+      <div class="opt" onclick="answer(this,'wrong','q4')">B) <code>"ssid"</code></div>
+      <div class="opt correct" onclick="answer(this,'correct','q4')">C) <code>"ssdi"</code></div>
+      <div class="opt" onclick="answer(this,'wrong','q4')">D) <code>"ssii"</code></div>
+    </div>
+    <div class="explanation" id="exp-q4">✅ <strong>C) "ssdi".</strong> First_Name=s, Last_Name=s, GPA=d (DECIMAL), Department_ID=i (INT/FK). Order must match the parameter order exactly.</div>
+  </div>
+</div>
+
+<!-- ── SECTION 8: Exam Traps ── -->
+<div class="section">
+  <div class="section-title">⚠️ Project-Specific Exam Traps</div>
+  <div class="trap-card">
+    <h4>Trap 1: N-N with 0 minimum cardinality</h4>
+    <p>A student who <em>may</em> have a scholarship (0-N) still requires 3 tables. The answer "add a nullable FK in student" is WRONG. Junction table <code>student_scholarship</code> handles the optional side — a student with no row there simply has no scholarship.</p>
+  </div>
+  <div class="trap-card">
+    <h4>Trap 2: Composite PK ≠ two separate PKs</h4>
+    <p>In enrollment, <code>PRIMARY KEY (Student_ID, Course_ID)</code> is ONE composite key using two columns. It does NOT mean each column is independently a primary key. The combination must be unique — same student can enroll in different courses, same course can have different students.</p>
+  </div>
+  <div class="trap-card">
+    <h4>Trap 3: ON DELETE RESTRICT vs CASCADE</h4>
+    <p>All FKs in this project use <code>ON DELETE RESTRICT</code> — you CANNOT delete a department that has instructors. If the exam asks "what happens when you try to delete a department with existing instructors?", the answer is: MySQL throws an error and prevents the deletion.</p>
+  </div>
+</div>
+
+</main>
+<footer><p>University Course Registration System — DBMS Study Hub · Ch6 · Ch7 · Ch8</p></footer>
+
+<script>
+function answer(el, type, qid) {
+  const block = el.closest('.quiz-block');
+  block.querySelectorAll('.opt').forEach(o => {
+    o.style.pointerEvents = 'none';
+    if (o.classList.contains('correct')) o.classList.add('correct');
+    if (o === el && type === 'wrong') o.classList.add('wrong');
+  });
+  const exp = document.getElementById('exp-' + qid);
+  if (exp) exp.classList.add('show');
+}
+</script>
+</body>
+</html>
