@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⚡ Exam Blitz — Real Past Questions | DBMS Study Hub</title>
+<style>
+:root {
+  --bg: #0f1117; --bg2: #1a1d27; --bg3: #22263a;
+  --border: #2e3248; --text: #e8eaf6; --muted: #8892b0;
+  --accent: #64ffda; --accent2: #7c83fd; --accent3: #f7c948;
+  --accent4: #ff6b6b; --green: #69db7c; --orange: #ffa94d;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; min-height: 100vh; }
+a { text-decoration: none; color: inherit; }
+
+/* ── NAV ─────────────────────────────────────────────────── */
+.nav { display: flex; align-items: center; gap: 1rem; padding: .9rem 2rem; border-bottom: 1px solid var(--border); background: var(--bg2); flex-wrap: wrap; }
+.nav-back { font-size: .82rem; color: var(--muted); display: flex; align-items: center; gap: .4rem; padding: .3rem .7rem; border: 1px solid var(--border); border-radius: 6px; transition: all .2s; }
+.nav-back:hover { border-color: var(--accent); color: var(--accent); }
+.nav-title { font-size: .95rem; font-weight: 700; color: var(--accent4); flex: 1; }
+.nav-badge { font-size: .7rem; padding: .2rem .6rem; border-radius: 20px; border: 1px solid var(--accent3); color: var(--accent3); font-weight: 700; }
+
+/* ── HERO ─────────────────────────────────────────────────── */
+.hero { text-align: center; padding: 3rem 2rem 2rem; }
+.hero h1 { font-size: 2rem; font-weight: 800; background: linear-gradient(135deg, var(--accent4), var(--accent3)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: .5rem; }
+.hero p { color: var(--muted); font-size: .9rem; max-width: 600px; margin: 0 auto 1.5rem; }
+
+/* ── PROGRESS ─────────────────────────────────────────────── */
+.progress-bar-wrap { max-width: 700px; margin: 0 auto 1rem; padding: 0 2rem; }
+.progress-label { display: flex; justify-content: space-between; font-size: .75rem; color: var(--muted); margin-bottom: .4rem; }
+.progress-bar { height: 6px; background: var(--bg3); border-radius: 10px; }
+.progress-fill { height: 100%; border-radius: 10px; background: linear-gradient(90deg, var(--accent4), var(--accent3)); width: 0%; transition: width .4s ease; }
+
+/* ── CHEAT SHEET ──────────────────────────────────────────── */
+.cheat-container { max-width: 900px; margin: 0 auto 3rem; padding: 0 2rem; }
+.cheat-label { font-size: .75rem; color: var(--accent4); font-weight: 800; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 1rem; display: flex; align-items: center; gap: .5rem; }
+.cheat-label::after { content: ''; flex: 1; height: 1px; background: rgba(255,107,107,.3); }
+.cheat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: .7rem; }
+.cheat-item { background: rgba(255,107,107,.07); border: 1px solid rgba(255,107,107,.25); border-radius: 9px; padding: .85rem 1rem; cursor: pointer; transition: border-color .2s; }
+.cheat-item:hover { border-color: var(--accent3); }
+.cheat-q { font-size: .73rem; color: var(--muted); margin-bottom: .3rem; }
+.cheat-a { font-size: .88rem; color: var(--accent3); font-weight: 700; }
+.cheat-tip { font-size: .72rem; color: var(--muted); margin-top: .25rem; font-style: italic; }
+
+/* ── TOPIC SECTIONS ───────────────────────────────────────── */
+.topic-container { max-width: 860px; margin: 0 auto; padding: 0 2rem 4rem; }
+.topic-block { margin-bottom: 3rem; }
+.topic-header { display: flex; align-items: center; gap: .8rem; margin-bottom: 1.2rem; padding-bottom: .6rem; border-bottom: 2px solid var(--border); }
+.topic-icon { font-size: 1.5rem; }
+.topic-name { font-size: 1.1rem; font-weight: 700; }
+.topic-count { font-size: .7rem; padding: .2rem .6rem; border-radius: 20px; font-weight: 700; }
+.tc-er { background: rgba(255,107,107,.12); color: var(--accent4); border: 1px solid rgba(255,107,107,.3); }
+.tc-sql { background: rgba(247,201,72,.12); color: var(--accent3); border: 1px solid rgba(247,201,72,.3); }
+.tc-php { background: rgba(124,131,253,.12); color: var(--accent2); border: 1px solid rgba(124,131,253,.3); }
+.tc-algebra { background: rgba(100,255,218,.12); color: var(--accent); border: 1px solid rgba(100,255,218,.3); }
+.tc-norm { background: rgba(105,219,124,.12); color: var(--green); border: 1px solid rgba(105,219,124,.3); }
+
+/* ── QUIZ BLOCK ───────────────────────────────────────────── */
+.quiz-block { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 1.3rem 1.5rem; margin-bottom: 1rem; }
+.q-meta { font-size: .68rem; color: var(--muted); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; margin-bottom: .5rem; display: flex; gap: .8rem; align-items: center; }
+.q-freq { font-size: .65rem; padding: .15rem .5rem; border-radius: 20px; background: rgba(255,107,107,.12); color: var(--accent4); border: 1px solid rgba(255,107,107,.3); }
+.q-freq.high { background: rgba(255,107,107,.22); border-color: var(--accent4); }
+.q-text { font-size: .95rem; font-weight: 600; color: var(--text); margin-bottom: 1rem; line-height: 1.5; }
+.q-text .select-wrong { color: var(--accent4); font-size: .8rem; font-style: italic; }
+.options { display: flex; flex-direction: column; gap: .5rem; }
+.opt { padding: .65rem 1rem; border-radius: 8px; border: 1px solid var(--border); background: var(--bg3); font-size: .87rem; cursor: pointer; transition: all .15s; line-height: 1.45; }
+.opt:hover { border-color: var(--accent2); background: rgba(124,131,253,.08); }
+.opt.correct { border-color: var(--green) !important; background: rgba(105,219,124,.12) !important; color: var(--green); }
+.opt.wrong { border-color: var(--accent4) !important; background: rgba(255,107,107,.12) !important; color: var(--accent4); }
+.opt.disabled { pointer-events: none; opacity: .55; }
+
+.code-opt { font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace; font-size: .78rem; white-space: pre; }
+
+.explanation { display: none; margin-top: .8rem; padding: .8rem 1rem; background: var(--bg); border-left: 3px solid var(--accent3); border-radius: 0 6px 6px 0; font-size: .83rem; color: var(--muted); line-height: 1.6; }
+.explanation.show { display: block; }
+.explanation strong { color: var(--accent3); }
+.explanation .hl { color: var(--accent); }
+.explanation code { font-family: monospace; background: var(--bg3); padding: .1rem .35rem; border-radius: 3px; font-size: .8rem; color: var(--accent3); }
+
+/* ── CODE SNIPPET ─────────────────────────────────────────── */
+.code-block { background: #0b0e16; border: 1px solid var(--border); border-radius: 8px; padding: 1rem 1.2rem; font-family: 'Cascadia Code','Fira Code','Consolas',monospace; font-size: .8rem; line-height: 1.7; margin: .6rem 0 .8rem; overflow-x: auto; }
+.kw { color: #c792ea; }
+.fn { color: #82aaff; }
+.str { color: #c3e88d; }
+.cm { color: #546e7a; font-style: italic; }
+.var { color: #f78c6c; }
+.op { color: var(--accent3); }
+
+/* ── MEMORY TRICK ─────────────────────────────────────────── */
+.memory-trick { background: rgba(100,255,218,.06); border: 1px solid rgba(100,255,218,.2); border-radius: 8px; padding: .7rem 1rem; margin-top: .6rem; font-size: .8rem; color: var(--accent); }
+.memory-trick::before { content: '🧠 '; }
+
+/* ── SCORE BOX ────────────────────────────────────────────── */
+.score-box { position: sticky; bottom: 1.5rem; right: 1.5rem; float: right; background: var(--bg2); border: 2px solid var(--accent3); border-radius: 12px; padding: .7rem 1.2rem; font-size: .82rem; box-shadow: 0 4px 20px rgba(0,0,0,.4); margin: 0 2rem 1rem; text-align: center; }
+.score-num { font-size: 1.5rem; font-weight: 800; color: var(--accent3); }
+
+/* ── RESPONSIVE ───────────────────────────────────────────── */
+@media(max-width:600px) {
+  .hero h1 { font-size: 1.5rem; }
+  .cheat-grid { grid-template-columns: 1fr; }
+  .nav-title { font-size: .82rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <a href="index.html" class="nav-back">← Hub</a>
+  <div class="nav-title">⚡ Real Exam Questions Bank — 2022 · 2023 · 2024 · 2025</div>
+  <span class="nav-badge">26 REAL QUESTIONS</span>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <h1>⚡ Exam Blitz — Short-Time Memorize</h1>
+  <p>Every question on this page appeared in a real UniMe Moodle DBMS exam. Sorted by topic and frequency. Click any option to reveal the answer + memory trick.</p>
+</div>
+
+<!-- PROGRESS -->
+<div class="progress-bar-wrap">
+  <div class="progress-label">
+    <span>Progress</span>
+    <span id="prog-text">0 / 26 answered</span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="prog-fill"></div></div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- CHEAT SHEET                                               -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div class="cheat-container">
+  <div class="cheat-label">🔥 Top 10 — Know These Cold Before Entering the Exam</div>
+  <div class="cheat-grid">
+    <div class="cheat-item">
+      <div class="cheat-q">N-N in E-R → Logical Schema?</div>
+      <div class="cheat-a">New table with PKs of both entities</div>
+      <div class="cheat-tip">Appears 5+ times across all exam years</div>
+    </div>
+    <div class="cheat-item">
+      <div class="cheat-q">1-to-N cardinality notation?</div>
+      <div class="cheat-a">(1,n) next to one entity · (1,1) next to the other</div>
+      <div class="cheat-tip">The "(1,n) and (1,n)" option is ALWAYS wrong</div>
+    </div>
+    <div class="cheat-item">
+      <div class="cheat-q">Remove rows from CUSTOMER?</div>
+      <div class="cheat-a">DELETE FROM CUSTOMER …</div>
+      <div class="cheat-tip">REMOVE does not exist in SQL</div>
+    </div>
+    <div class="cheat-item">
+      <div class="cheat-q">PHP arrays — select WRONG?</div>
+      <div class="cheat-a">"Must contain elements of same type" ← WRONG</div>
+      <div class="cheat-tip">PHP arrays can mix int, string, bool, object</div>
+    </div>
+    <div class="cheat-item">
+      <div class="cheat-q">Projection — select WRONG?</div>
+      <div class="cheat-a">"Has same schema as operand" ← WRONG</div>
+      <div class="cheat-tip">Projection reduces columns → schema changes</div>
+    </div>
+    <div class="cheat-item">
+      <div class="cheat-q">Delete column used as FK?</div>
+      <div class="cheat-a">First remove the FK constraint, then drop column</div>
+      <div class="cheat-tip">Direct DROP COLUMN on FK column fails</div>
+    </div>
+    <div class="cheat-item">
+      <div class="cheat-q">MySQL connect needs?</div>
+      <div class="cheat-a">host · login · password · database name</div>
+      <div class="cheat-tip">4 parameters, always</div>
+    </div>
+    <div class="cheat-item">
+      <div class="cheat-q">PHP "import" keyword?</div>
+      <div class="cheat-a">Does NOT exist — use include / require</div>
+      <div class="cheat-tip">JavaScript uses import, NOT PHP</div>
+    </div>
+    <div class="cheat-item">
+      <div class="cheat-q">0-N cardinality mapping?</div>
+      <div class="cheat-a">Three separate tables (A, B, and R)</div>
+      <div class="cheat-tip">The 0 forces a separate relationship table</div>
+    </div>
+    <div class="cheat-item">
+      <div class="cheat-q">ACID stands for?</div>
+      <div class="cheat-a">Atomicity · Consistency · Isolation · Durability</div>
+      <div class="cheat-tip">Atomicity = all or nothing. Durability = survives crashes.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- QUESTIONS                                                  -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div class="topic-container">
+
+<!-- ─── SECTION 1: ER & Logical Design ─────────────────────── -->
+<div class="topic-block">
+  <div class="topic-header">
+    <span class="topic-icon">🗺️</span>
+    <span class="topic-name">E-R Design &amp; Logical Mapping</span>
+    <span class="topic-count tc-er">~30% of exam · Most tested</span>
+  </div>
+
+  <!-- Q1 -->
+  <div class="quiz-block" id="qb1">
+    <div class="q-meta">Q1 <span class="q-freq high">5+ times · MUST KNOW</span></div>
+    <div class="q-text">In the conceptual schema there is a relationship N,N between entities A and B. What happens when translating to the logic schema?</div>
+    <div class="options">
+      <div class="opt" onclick="answer(this,'wrong','q1')">a. The entities A and B are merged into one table</div>
+      <div class="opt" onclick="answer(this,'wrong','q1')">b. It can be ignored and simply transposed</div>
+      <div class="opt" onclick="answer(this,'wrong','q1')">c. One of the two entities acquires the identifier of the other</div>
+      <div class="opt" onclick="answer(this,'correct','q1')">d. A new table is added containing the primary keys of the two related entities as foreign keys</div>
+    </div>
+    <div class="explanation" id="exp-q1">
+      <strong>Answer: d</strong> — An N:N relationship always becomes a <span class="hl">bridge/junction table</span> containing the PKs of both entities as foreign keys. Example: <code>Enrollment(Student_ID FK, Course_ID FK)</code>. This is the single most-tested concept in your exam history.
+    </div>
+    <div class="memory-trick">N-N = Need New table. Always 3 tables total: A + B + bridge.</div>
+  </div>
+
+  <!-- Q2 -->
+  <div class="quiz-block" id="qb2">
+    <div class="q-meta">Q2 <span class="q-freq high">4+ times</span></div>
+    <div class="q-text">How do you indicate a <strong>one-to-many</strong> relationship between entities A and B in the E-R schema?</div>
+    <div class="options">
+      <div class="opt" onclick="answer(this,'wrong','q2')">a. Inserting (0,0) next to one entity and (0,0) next to the other</div>
+      <div class="opt" onclick="answer(this,'wrong','q2')">b. Inserting (1,1) next to one entity and (1,1) next to the other</div>
+      <div class="opt" onclick="answer(this,'wrong','q2')">c. Inserting (1,n) next to one entity and (1,n) next to the other</div>
+      <div class="opt" onclick="answer(this,'correct','q2')">d. Inserting (1,n) next to one entity and (1,1) next to the other</div>
+    </div>
+    <div class="explanation" id="exp-q2">
+      <strong>Answer: d</strong> — For 1-to-N: the "one" side gets <span class="hl">(1,n)</span> (can have many relationships) · the "many" side gets <span class="hl">(1,1)</span> (belongs to exactly one). Option c — "(1,n) and (1,n)" — describes N-to-N, not 1-to-N. This is the most common distractor!
+    </div>
+    <div class="memory-trick">One-to-Many: the ONE gets (1,n) · the MANY get (1,1). Sounds backwards but it's right.</div>
+  </div>
+
+  <!-- Q3 -->
+  <div class="quiz-block" id="qb3">
+    <div class="q-meta">Q3 <span class="q-freq">2-3 times</span></div>
+    <div class="q-text">How do you represent a <strong>one-to-one</strong> relationship between A and B in the E-R schema?</div>
+    <div class="options">
+      <div class="opt" onclick="answer(this,'correct','q3')">a. Inserting (1,1) next to entity A and (1,1) next to entity B</div>
+      <div class="opt" onclick="answer(this,'wrong','q3')">b. Inserting (1,n) next to entity A and (1,1) next to entity B</div>
+      <div class="opt" onclick="answer(this,'wrong','q3')">c. Inserting (0,n) next to entity A and (1,1) next to entity B</div>
+      <div class="opt" onclick="answer(this,'wrong','q3')">d. Inserting (1,n) next to entity A and (1,n) next to entity B</div>
+    </div>
+    <div class="explanation" id="exp-q3">
+      <strong>Answer: a</strong> — One-to-one means each instance of A maps to exactly one B and vice versa. Both sides carry <span class="hl">(1,1)</span>.
+    </div>
+  </div>
+
+  <!-- Q4 -->
+  <div class="quiz-block" id="qb4">
+    <div class="q-meta">Q4 <span class="q-freq high">3+ times · TRAP</span></div>
+    <div class="q-text">In the E-R diagram, the cardinality on the A-side of relationship R is <strong>0</strong>, and on the B-side is <strong>N</strong>. How many tables does this produce in the logical schema?</div>
+    <div class="options">
+      <div class="opt" onclick="answer(this,'wrong','q4')">a. Two tables — A with FK to B</div>
+      <div class="opt" onclick="answer(this,'wrong','q4')">b. Two tables — B with FK to A</div>
+      <div class="opt" onclick="answer(this,'correct','q4')">c. Three tables — A, B, and a separate table for R</div>
+      <div class="opt" onclick="answer(this,'wrong','q4')">d. One table merging A and B</div>
+    </div>
+    <div class="explanation" id="exp-q4">
+      <strong>Answer: c</strong> — The minimum cardinality of <strong>0</strong> on the A-side means A's participation is <em>optional</em>. To avoid NULLs in a FK column, the relationship R must become its own table. This is the classic <span class="hl">0-N → 3 tables rule</span>.
+    </div>
+    <div class="memory-trick">Min = 0 → can't put FK in A (would be NULL sometimes) → need separate R table → always 3 total.</div>
+  </div>
+
+  <!-- Q5 -->
+  <div class="quiz-block" id="qb5">
+    <div class="q-meta">Q5 <span class="q-freq high">4+ times</span></div>
+    <div class="q-text">In a <strong>1-to-N</strong> relationship between tables A and B, where should the foreign key be placed?</div>
+    <div class="options">
+      <div class="opt" onclick="answer(this,'wrong','q5')">a. In table A (the "one" side)</div>
+      <div class="opt" onclick="answer(this,'correct','q5')">b. In table B (the "many" / child side)</div>
+      <div class="opt" onclick="answer(this,'wrong','q5')">c. In a third bridge table</div>
+      <div class="opt" onclick="answer(this,'wrong','q5')">d. In both A and B</div>
+    </div>
+    <div class="explanation" id="exp-q5">
+      <strong>Answer: b</strong> — The FK always lives in the <span class="hl">child / N-side table</span>. Each row in B points back to its parent in A. Example: <code>Instructor(Department_ID FK)</code> — instructor is the many-side.
+    </div>
+    <div class="memory-trick">The CHILD holds the parent's ID. "Many" = "child". FK goes in the child.</div>
+  </div>
+
+  <!-- Q6 -->
+  <div class="quiz-block" id="qb6">
+    <div class="q-meta">Q6 <span class="q-freq">2 times</span></div>
+    <div class="q-text">Which statement about <strong>functional dependencies</strong> is correct?</div>
+    <div class="options">
+      <div class="opt" onclick="answer(this,'wrong','q6')">a. Y → Z means Z determines Y</div>
+      <div class="opt" onclick="answer(this,'correct','q6')">b. For a relation on schema R(X), Y → Z means: for every pair of tuples t1,t2 that agree on Y, they also agree on Z</div>
+      <div class="opt" onclick="answer(this,'wrong','q6')">c. A functional dependency only holds when Z is a primary key</div>
+      <div class="opt" onclick="answer(this,'wrong','q6')">d. Y → Z implies that Y and Z have the same number of attributes</div>
+    </div>
+    <div class="explanation" id="exp-q6">
+      <strong>Answer: b</strong> — The formal definition: <span class="hl">Y functionally determines Z</span> when any two tuples with identical Y values must have identical Z values. It's a constraint on the data, not just a structural property.
+    </div>
+  </div>
+</div>
+
+<!-- ─── SECTION 2: SQL ────────────────────────────────────── -->
+<div class="topic-block">
+  <div class="topic-header">
+    <span class="topic-icon">💾</span>
+    <span class="topic-name">SQL — Commands &amp; Syntax</span>
+    <span class="topic-count tc-sql">~15% of exam</span>
+  </div>
+
+  <!-- Q7 -->
+  <div class="quiz-block" id="qb7">
+    <div class="q-meta">Q7 <span class="q-freq high">4+ times · Classic trap</span></div>
+    <div class="q-text">Which SQL command correctly <strong>removes all rows</strong> from the CUSTOMER table without deleting the table structure?</div>
+    <div class="options">
+      <div class="opt" onclick="answer(this,'correct','q7')">a. <span class="code-opt">DELETE FROM CUSTOMER;</span></div>
+      <div class="opt" onclick="answer(this,'wrong','q7')">b. <span class="code-opt">REMOVE FROM CUSTOMER;</span></div>
+      <div class="opt" onclick="answer(this,'wrong','q7')">c. <span class="code-opt">DROP TABLE CUSTOMER;</span></div>
+      <div class="opt" onclick="answer(this,'wrong','q7')">d. <span class="code-opt">ERASE CUSTOMER;</span></div>
+    </div>
+    <div class="explanation" id="exp-q7">
+      <strong>Answer: a</strong> — <code>DELETE FROM</code> removes rows, table stays. <code>DROP TABLE</code> destroys the whole table. <code>REMOVE</code> and <code>ERASE</code> do <strong>not exist</strong> in SQL.
+    </div>
+    <div class="memory-trick">DELETE = delete data rows. DROP = drop the whole table. REMOVE = doesn't exist.</div>
+  </div>
+
+  <!-- Q8 -->
+  <div class="quiz-block" id="qb8">
+    <div class="q-meta">Q8 <span class="q-freq high">3+ times</span></div>
+    <div class="q-text">Which command loads multiple values from a text file into a table in a <strong>single SQL statement</strong>?</div>
+    <div class="options">
+      <div class="opt" onclick="answer(this,'wrong','q8')">a. <span class="code-opt">INSERT FILE filename.txt INTO TABLE tablename;</span></div>
+      <div class="opt" onclick="answer(this,'correct','q8')">b. <span class="code-opt">LOAD DATA INFILE 'filename.txt' INTO TABLE tablename;</span></div>
+      <div class="opt" onclick="answer(this,'wrong','q8')">c. <span class="code-opt">IMPORT 'filename.txt' TO TABLE tablename;</span></div>
+      <div class="opt" onclick="answer(this,'wrong','q8')">d. <span class="code-opt">BULK INSERT tablename FROM 'filename.txt';</span></div>
+    </div>
+    <div class="explanation" id="exp-q8">
+      <strong>Answer: b</strong> — <code>LOAD DATA INFILE</code> is the MySQL command for bulk-inserting rows from a text file. <code>BULK INSERT</code> is SQL Server syntax. The others don't exist in MySQL.
+    </div>
+    <div class="memory-trick">LOAD DATA INFILE — "I need a file." Think: loading data in from a file.</div>
+  </div>
+
+  <!-- Q9 -->
+  <div class="quiz-block" id="qb9">
+    <div class="q-meta">Q9 <span class="q-freq high">3+ times</span></div>
+    <div class="q-text">What does the SQL command <code>DROP TABLE customers;</code> do?</div>
+    <div class="options">
+      <div class="opt" onclick="answer(this,'wrong','q9')">a. Removes all rows but keeps the table structure</div>
+      <div class="opt" onclick="answer(this,'wrong','q9')">b. Removes only rows where a condition matches</div>
+      <div class="opt" onclick="answer(this,'correct','q9')">c. Permanently destroys the table and all its data</div>
+      <div class="opt" onclick="answer(this,'wrong','q9')">d. Renames the table</div>
+    </div>
+    <div class="explanation" id="exp-q9">
+      <strong>Answer: c</strong> — <code>DROP TABLE</code> is <em>irreversible</em>. It deletes both the schema (structure) and all data. This is an <span class="hl">DDL command</span>. Compare: <code>DELETE FROM</code> is DML and only removes rows.
+    </div>
+  </div>
+
+  <!-- Q10 -->
+  <div class="quiz-block" id="qb10">
+    <div class="q-meta">Q10 <span class="q-freq high">3+ times</span></div>
+    <div class="q-text">You want to <strong>add a new column</strong> called <code>email</code> (VARCHAR 100) to existing table <code>customers</code>. Which SQL is correct?</div>
+    <div class="options">
+      <div class="opt" onclick="answer(this,'wrong','q10')">a. <span class="code-opt">INSERT COLUMN email VARCHAR(100) INTO customers;</span></div>
+      <div class="opt" onclick="answer(this,'wrong','q10')">b. <span class="code-opt">UPDATE customers ADD email VARCHAR(100);</span></div>
+      <div class="opt" onclick="answer(this,'correct','q10')">c. <span class="code-opt">ALTER TABLE customers ADD COLUMN email VARCHAR(100);</span></div>
+      <div class="opt" onclick="answer(this,'wrong','q10')">d. <span class="code-opt">MODIFY TABLE customers INSERT email VARCHAR(100);</span></div>
+    </div>
+    <div class="explanation" id="exp-q10">
+      <strong>Answer: c</strong> — <code>ALTER TABLE … ADD COLUMN</code> is the correct DDL for modifying an existing table's schema. <code>UPDATE</code> is for changing data values, not schema.
+    </div>
+  </div>
+
+  <!-- Q11 -->
+  <div class="quiz-block" id="qb11">
+    <div class="q-meta">Q11 <span class="q-freq high">3+ times</span></div>
+    <div class="q-text">Which type of JOIN returns <strong>only the rows that have matching values</strong> in both tables?</div>
+    <div class="options">
+      <div class="opt" onclick="answer(this,'wrong','q11')">a. LEFT JOIN</div>
+      <div class="opt" onclick="answer(this,'wrong','q11')">b. RIGHT OUTER JOIN</div>
+      <div class="opt" onclick="answer(this,'correct','q11')">c. Equi-join (INNER JOIN)</div>
+      <div class="opt" onclick="answer(this,'wrong','q11')">d. FULL OUTER JOIN</div>
+    </div>
+    <div class="explanation" id="exp-q11">
+      <strong>Answer: c</strong> — <span class="hl">INNER JOIN / equi-join</span> returns only matching rows. LEFT/RIGHT/FULL OUTER JOINs also return unmatched rows (filled with NULLs). The exam often uses "equi-join" as the term.
+    </div>
+    <div class="memory-trick">Equi = Equal = only rows that MATCH equally on both sides.</div>
+  </div>
+
+  <!-- Q12 -->
+  <div class="quiz-block" id="qb12">
+    <div class="q-meta">Q12 <span class="q-freq high">4+ times · FK trap</span></div>
+    <div class="q-text">You want to <strong>delete a column</strong> that is referenced as a foreign key by another table. What must you do first?</div>
+    <div class="options">
+      <div class="opt" onclick="answer(this,'wrong','q12')">a. Use TRUNCATE TABLE first</div>
+      <div class="opt" onclick="answer(this,'wrong','q12')">b. Just run DROP COLUMN — MySQL handles it automatically</div>
+      <div class="opt" onclick="answer(this,'correct','q12')">c. First remove (DROP) the foreign key constraint, then drop the column</div>
+      <div class="opt" onclick="answer(this,'wrong','q12')">d. Delete all rows in the child table first, then drop the column</div>
+    </div>
+    <div class="explanation" id="exp-q12">
+      <strong>Answer: c</strong> — You cannot drop a column while it is referenced as a FK. The correct order: <code>ALTER TABLE child DROP FOREIGN KEY fk_name;</code> → then <code>ALTER TABLE parent DROP COLUMN col_name;</code>. MySQL will throw an error if you skip step 1.
+    </div>
+    <div class="memory-trick">Constraint first, column second. You can't remove a wall while something is leaning on it.</div>
+  </div>
+
+  <!-- Q13 -->
+  <div class="quiz-block" id="qb13">
+    <div class="q-meta">Q13 <span class="q-freq">2 times</span></div>
+    <div class="q-text">Which SQL query correctly shows <strong>total sales per product category</strong>?</div>
+    <div class="options">
+      <div class="opt" onclick="answer(this,'wrong','q13')">a. <span class="code-opt">SELECT product_category, total_sales FROM sales_data GROUP BY total_sales;</span></div>
+      <div class="opt" onclick="answer(this,'correct','q13')">b. <span class="code-opt">SELECT product_category, SUM(total_sales) FROM sales_data GROUP BY product_category;</span></div>
+      <div class="opt" onclick="answer(this,'wrong','q13')">c. <span class="code-opt">SELECT SUM(total_sales) FROM sales_data WHERE product_category;</span></div>
+      <div class="opt" onclick="answer(this,'wrong','q13')">d. <span class="code-opt">SELECT product_category FROM sales_data SUM BY product_category;</span></div>
+    </div>
+    <div class="explanation" id="exp-q13">
+      <strong>Answer: b</strong> — Correct pattern: <code>SELECT grouping_column, AGG_FUNCTION(col) FROM table GROUP BY grouping_column;</code>. Always GROUP BY the non-aggregated column that appears in SELECT.
+    </div>
+  </div>
+</div>
+
+<!-- ─── SECTION 3: PHP & MySQL ───────────────────────────── -->
+<div class="topic-block">
+  <div class="topic-header">
+    <span class="topic-icon">🔌</span>
+    <span class="topic-name">PHP &amp; MySQL Integration</span>
+    <span class="topic-count tc-php">~25% of exam · Many "select WRONG" traps</span>
+  </div>
+
+  <!-- Q14 -->
+  <div class="quiz-block" id="qb14">
+    <div class="q-meta">Q14 <span class="q-freq high">3+ times · SELECT WRONG</span></div>
+    <div class="q-text"><span class="select-wrong">⚠️ Select the FALSE statement about PHP variables:</span></div>
+    <div class="options">
+      <div class="opt" onclick="answer(this,'wrong','q14')">a. Variables start with the $ symbol</div>
+      <div class="opt" onclick="answer(this,'wrong','q14')">b. Variable names are case-sensitive</div>
+      <div class="opt" onclick="answer(this,'correct','q14')">c. Variables must always be preceded by the 'echo' command before assignment</div>
+      <div class="opt" onclick="answer(this,'wrong','q14')">d. Variables can hold different data types at different times</div>
+    </div>
+    <div class="explanation" id="exp-q14">
+      <strong>FALSE answer = c</strong> — <code>echo</code> is for <em>output</em>, not assignment. You assign with <code>$x = 5;</code>. PHP variables: start with $, case-sensitive, loosely typed (can change type).
+    </div>
+    <div class="memory-trick">echo = print to screen. Not needed for assignment. $x = 5; is all you need.</div>
+  </div>
+
+  <!-- Q15 -->
+  <div class="quiz-block" id="qb15">
+    <div class="q-meta">Q15 <span class="q-freq high">3+ times · SELECT WRONG</span></div>
+    <div class="q-text"><span class="select-wrong">⚠️ Select the FALSE statement about PHP arrays:</span></div>
+    <div class="options">
+      <div class="opt" onclick="answer(this,'wrong','q15')">a. Arrays can be indexed numerically or with string keys</div>
+      <div class="opt" onclick="answer(this,'correct','q15')">b. Arrays must necessarily contain elements of the same data type</div>
+      <div class="opt" onclick="answer(this,'wrong','q15')">c. Arrays can be created with the array() function or [] syntax</div>
+      <div class="opt" onclick="answer(this,'wrong','q15')">d. Arrays can contain other arrays (multidimensional)</div>
+    </div>
+    <div class="explanation" id="exp-q15">
+      <strong>FALSE answer = b</strong> — PHP arrays are <span class="hl">loosely typed</span>. A single array can hold integers, strings, booleans, objects — all mixed. Example: <code>$a = [1, "hello", true, null];</code> is perfectly valid.
+    </div>
+    <div class="memory-trick">PHP array = a bag. You can throw anything in a bag — apples, books, phones.</div>
+  </div>
+
+  <!-- Q16 -->
+  <div class="quiz-block" id="qb16">
+    <div class="q-meta">Q16 <span class="q-freq high">3+ times</span></div>
+    <div class="q-text">Which of the following are <strong>valid PHP comment</strong> styles? (select all that apply)</div>
+    <div class="options">
+      <div class="opt" onclick="answer(this,'wrong','q16')">a. Only <code>// single-line comments</code> are valid</div>
+      <div class="opt" onclick="answer(this,'wrong','q16')">b. Only <code>/* block comments */</code> are valid</div>
+      <div class="opt" onclick="answer(this,'wrong','q16')">c. Only <code># hash comments</code> are valid</div>
+      <div class="opt" onclick="answer(this,'correct','q16')">d. All of the above are valid (<code>//</code>, <code>/* */</code>, and <code>#</code>)</div>
+    </div>
+    <div class="explanation" id="exp-q16">
+      <strong>Answer: d</strong> — PHP supports three comment styles: <code>// single line</code>, <code># single line (Unix-style)</code>, and <code>/* multi-line block */</code>. All three are correct.
+    </div>
+  </div>
+
+  <!-- Q17 -->
+  <div class="quiz-block" id="qb17">
+    <div class="q-meta">Q17 <span class="q-freq high">3+ times</span></div>
+    <div class="q-text">PHP does <strong>NOT</strong> allow which of the following methods to include external scripts?</div>
+    <div class="options">
+      <div class="opt" onclick="answer(this,'wrong','q17')">a. <code>include 'file.php';</code></div>
+      <div class="opt" onclick="answer(this,'wrong','q17')">b. <code>require 'file.php';</code></div>
+      <div class="opt" onclick="answer(this,'wrong','q17')">c. <code>include_once 'file.php';</code></div>
+      <div class="opt" onclick="answer(this,'correct','q17')">d. <code>import 'file.php';</code></div>
+    </div>
+    <div class="explanation" id="exp-q17">
+      <strong>Answer: d</strong> — <code>import</code> is a JavaScript/Python keyword. It does <strong>not exist</strong> in PHP. PHP uses <code>include</code>, <code>require</code>, <code>include_once</code>, <code>require_once</code>.
+    </div>
+    <div class="memory-trick">import = JavaScript. PHP says: "I don't import. I include or require."</div>
+  </div>
+
+  <!-- Q18 -->
+  <div class="quiz-block" id="qb18">
+    <div class="q-meta">Q18 <span class="q-freq high">3+ times · SELECT WRONG</span></div>
+    <div class="q-text"><span class="select-wrong">⚠️ Select the FALSE statement about PHP:</span></div>
+    <div class="options">
+      <div class="opt" onclick="answer(this,'wrong','q18')">a. PHP is a server-side scripting language</div>
+      <div class="opt" onclick="answer(this,'wrong','q18')">b. PHP code is executed on the web server, not in the browser</div>
+      <div class="opt" onclick="answer(this,'correct','q18')">c. PHP is referred to as a client-side scripting language</div>
+      <div class="opt" onclick="answer(this,'wrong','q18')">d. PHP can interact with databases such as MySQL</div>
+    </div>
+    <div class="explanation" id="exp-q18">
+      <strong>FALSE answer = c</strong> — PHP is <span class="hl">server-side</span>. JavaScript is client-side. PHP runs on the server and sends HTML to the browser. The browser never sees PHP code.
+    </div>
+    <div class="memory-trick">PHP = runs on the server → hidden from user. JavaScript = runs in browser → visible in DevTools.</div>
+  </div>
+
+  <!-- Q19 -->
+  <div class="quiz-block" id="qb19">
+    <div class="q-meta">Q19 <span class="q-freq high">4+ times</span></div>
+    <div class="q-text">The function <code>mysqli_connect()</code> requires which four parameters?</div>
+    <div class="options">
+      <div class="opt" onclick="answer(this,'wrong','q19')">a. URL, port, username, password</div>
+      <div class="opt" onclick="answer(this,'wrong','q19')">b. Driver, connection string, timeout, charset</div>
+      <div class="opt" onclick="answer(this,'correct','q19')">c. Host, username (login), password, database name</div>
+      <div class="opt" onclick="answer(this,'wrong','q19')">d. IP address, table name, username, query</div>
+    </div>
+    <div class="explanation" id="exp-q19">
+      <strong>Answer: c</strong> — Full call: <code>mysqli_connect("localhost", "root", "password", "dbname");</code>. Exactly 4 required parameters: host · user · password · database.
+    </div>
+    <div class="memory-trick">H-U-P-D: Host, User, Password, Database. "Helped Us Pass DBMS"</div>
+  </div>
+
+  <!-- Q20 -->
+  <div class="quiz-block" id="qb20">
+    <div class="q-meta">Q20 <span class="q-freq high">3+ times · SELECT WRONG</span></div>
+    <div class="q-text"><span class="select-wrong">⚠️ Select the FALSE statement about phpMyAdmin:</span></div>
+    <div class="options">
+      <div class="opt" onclick="answer(this,'wrong','q20')">a. phpMyAdmin is a web-based GUI for managing MySQL databases</div>
+      <div class="opt" onclick="answer(this,'wrong','q20')">b. It allows you to create, modify and delete tables</div>
+      <div class="opt" onclick="answer(this,'correct','q20')">c. phpMyAdmin can start the web server and database service</div>
+      <div class="opt" onclick="answer(this,'wrong','q20')">d. It allows you to run SQL queries through a browser interface</div>
+    </div>
+    <div class="explanation" id="exp-q20">
+      <strong>FALSE answer = c</strong> — phpMyAdmin is <em>just a UI</em> running inside Apache. It cannot start Apache or MySQL. Those are started by <span class="hl">XAMPP Control Panel</span>. phpMyAdmin only works after the server is already running.
+    </div>
+    <div class="memory-trick">phpMyAdmin = the receptionist. XAMPP = the building manager who starts services.</div>
+  </div>
+
+  <!-- Q21 -->
+  <div class="quiz-block" id="qb21">
+    <div class="q-meta">Q21 <span class="q-freq">2-3 times</span></div>
+    <div class="q-text">What does the PHP function <code>phpinfo()</code> return?</div>
+    <div class="options">
+      <div class="opt" onclick="answer(this,'wrong','q21')">a. The current PHP session variables</div>
+      <div class="opt" onclick="answer(this,'correct','q21')">b. A detailed HTML page showing the installed PHP version and configuration</div>
+      <div class="opt" onclick="answer(this,'wrong','q21')">c. A list of all connected databases</div>
+      <div class="opt" onclick="answer(this,'wrong','q21')">d. The PHP error log file</div>
+    </div>
+    <div class="explanation" id="exp-q21">
+      <strong>Answer: b</strong> — <code>phpinfo()</code> outputs a big HTML page with PHP version, loaded extensions, configuration variables, server info. Useful for debugging your PHP environment.
+    </div>
+  </div>
+
+  <!-- Q22 -->
+  <div class="quiz-block" id="qb22">
+    <div class="q-meta">Q22 <span class="q-freq">2 times</span></div>
+    <div class="q-text">In a PHP web application with a database, cookies can be used to:</div>
+    <div class="options">
+      <div class="opt" onclick="answer(this,'wrong','q22')">a. Store the entire database locally in the browser</div>
+      <div class="opt" onclick="answer(this,'wrong','q22')">b. Run SQL queries directly from the browser</div>
+      <div class="opt" onclick="answer(this,'correct','q22')">c. Check in the database whether a user is logged in (session management)</div>
+      <div class="opt" onclick="answer(this,'wrong','q22')">d. Encrypt the database connection password</div>
+    </div>
+    <div class="explanation" id="exp-q22">
+      <strong>Answer: c</strong> — Cookies store a session ID in the browser. The server looks up that ID in the database to verify the user is authenticated. This is the standard login session pattern.
+    </div>
+  </div>
+
+  <!-- Q23 -->
+  <div class="quiz-block" id="qb23">
+    <div class="q-meta">Q23 <span class="q-freq high">3+ times</span></div>
+    <div class="q-text">Which PHP script correctly <strong>inserts a row</strong> from an HTML form into a MySQL table?</div>
+    <div class="options">
+      <div class="opt" onclick="answer(this,'wrong','q23')">a. Uses <code>$_GET</code> for form data + <code>mysql_query()</code> (old deprecated API)</div>
+      <div class="opt" onclick="answer(this,'wrong','q23')">b. Uses <code>$_POST</code> for form data + <code>mysql_query($sql)</code> without connection</div>
+      <div class="opt" onclick="answer(this,'wrong','q23')">c. Uses <code>$_POST</code> + <code>mysqli_query($sql, $conn)</code> (wrong parameter order)</div>
+      <div class="opt" onclick="answer(this,'correct','q23')">d. Uses <code>$_POST</code> + <code>$conn = mysqli_connect(…)</code> + <code>mysqli_query($conn, $sql)</code></div>
+    </div>
+    <div class="explanation" id="exp-q23">
+      <strong>Answer: d</strong> — Correct pattern:
+      <div class="code-block"><span class="var">$conn</span> = <span class="fn">mysqli_connect</span>(<span class="str">"localhost"</span>, <span class="str">"root"</span>, <span class="str">""</span>, <span class="str">"mydb"</span>);
+<span class="var">$name</span> = <span class="var">$_POST</span>[<span class="str">'name'</span>];
+<span class="var">$sql</span> = <span class="str">"INSERT INTO customer VALUES ('$name')"</span>;
+<span class="fn">mysqli_query</span>(<span class="var">$conn</span>, <span class="var">$sql</span>);
+<span class="fn">mysqli_close</span>(<span class="var">$conn</span>);</div>
+      Key points: <span class="hl">$_POST</span> for form data · <code>mysqli_query($conn, $sql)</code> — connection is the FIRST argument.
+    </div>
+    <div class="memory-trick">mysqli_query(CONNECTION first, SQL second). The connection leads the way.</div>
+  </div>
+
+</div>
+
+<!-- ─── SECTION 4: Relational Algebra ───────────────────── -->
+<div class="topic-block">
+  <div class="topic-header">
+    <span class="topic-icon">∑</span>
+    <span class="topic-name">Relational Algebra</span>
+    <span class="topic-count tc-algebra">~20% of exam · Wrong-answer style</span>
+  </div>
+
+  <!-- Q24 -->
+  <div class="quiz-block" id="qb24">
+    <div class="q-meta">Q24 <span class="q-freq high">3+ times · SELECT WRONG</span></div>
+    <div class="q-text"><span class="select-wrong">⚠️ Select the FALSE statement about the PROJECTION operator (π):</span></div>
+    <div class="options">
+      <div class="opt" onclick="answer(this,'wrong','q24')">a. Projection selects a subset of columns from a relation</div>
+      <div class="opt" onclick="answer(this,'wrong','q24')">b. The result of a projection may have fewer tuples than the original (duplicates removed)</div>
+      <div class="opt" onclick="answer(this,'correct','q24')">c. Projection has the same schema (column structure) as the operand</div>
+      <div class="opt" onclick="answer(this,'wrong','q24')">d. Projection produces a relation with only the specified attributes</div>
+    </div>
+    <div class="explanation" id="exp-q24">
+      <strong>FALSE answer = c</strong> — Projection <em>changes</em> the schema. If the original has columns {A, B, C} and you project onto {A, B}, the result schema only has {A, B}. The schema is a <span class="hl">subset</span>, not the same. Options a, b, d are all TRUE.
+    </div>
+    <div class="memory-trick">π removes columns → schema shrinks → NOT "same as operand". That's the trap every year.</div>
+  </div>
+
+  <!-- Q25 -->
+  <div class="quiz-block" id="qb25">
+    <div class="q-meta">Q25 <span class="q-freq">2 times</span></div>
+    <div class="q-text">In a NATURAL JOIN between relations R (with 3 tuples) and S (with 4 tuples), what is the <strong>maximum</strong> number of tuples in the result?</div>
+    <div class="options">
+      <div class="opt" onclick="answer(this,'wrong','q25')">a. 3 (minimum of the two)</div>
+      <div class="opt" onclick="answer(this,'wrong','q25')">b. 4 (maximum of the two)</div>
+      <div class="opt" onclick="answer(this,'wrong','q25')">c. 7 (sum of the two)</div>
+      <div class="opt" onclick="answer(this,'correct','q25')">d. 12 (product R × S = 3 × 4)</div>
+    </div>
+    <div class="explanation" id="exp-q25">
+      <strong>Answer: d</strong> — In the <em>worst case</em> (every tuple in R matches every tuple in S), the join produces |R| × |S| = 3 × 4 = <span class="hl">12 tuples</span>. The minimum is 0 (no matches). A natural join on a common attribute can range from 0 to |R|×|S|.
+    </div>
+    <div class="memory-trick">Max join = full Cartesian product. When everything matches everything: R × S tuples.</div>
+  </div>
+
+</div>
+
+<!-- ─── SECTION 5: Normalization & ACID ─────────────────── -->
+<div class="topic-block">
+  <div class="topic-header">
+    <span class="topic-icon">⚗️</span>
+    <span class="topic-name">Normalization, Anomalies &amp; ACID</span>
+    <span class="topic-count tc-norm">~15% of exam</span>
+  </div>
+
+  <!-- Q26 -->
+  <div class="quiz-block" id="qb26">
+    <div class="q-meta">Q26 <span class="q-freq high">3+ times · Anomaly case study</span></div>
+    <div class="q-text">Consider the table: <strong>Supervision(Tutor, Department, Faculty, HeadOfDept, Course)</strong> with key (Department, Faculty, Course). Which <strong>deletion anomaly</strong> can occur?</div>
+    <div class="options">
+      <div class="opt" onclick="answer(this,'wrong','q26')">a. Adding a new course requires inserting all department info again</div>
+      <div class="opt" onclick="answer(this,'correct','q26')">b. Deleting the head of department also deletes information about tutors in that department</div>
+      <div class="opt" onclick="answer(this,'wrong','q26')">c. Updating a tutor's name requires changing it in only one row</div>
+      <div class="opt" onclick="answer(this,'wrong','q26')">d. Selecting all courses runs slowly due to full table scans</div>
+    </div>
+    <div class="explanation" id="exp-q26">
+      <strong>Answer: b</strong> — The FD <code>Department,Faculty → HeadOfDept</code> causes redundancy. If you delete the one row where a particular HeadOfDept appears, you lose all tutor data for that department. This is the textbook <span class="hl">deletion anomaly</span>. Option a describes an insertion anomaly. Option c is actually the desired update behavior (it's wrong that update is easy — it's not, it's another anomaly).
+    </div>
+    <div class="memory-trick">Deletion anomaly: losing data you didn't mean to lose. Deleting the boss deletes the whole team record.</div>
+  </div>
+
+</div>
+
+<!-- ── FINAL SCORE SUMMARY ─────────────────────────────────── -->
+<div style="text-align:center; padding: 2rem; background: var(--bg2); border-top: 1px solid var(--border); margin-top: 2rem; border-radius: 14px; max-width:860px; margin: 0 auto 3rem;">
+  <div style="font-size:.8rem; color:var(--muted); margin-bottom:.5rem; text-transform:uppercase; letter-spacing:.08em;">Your Score</div>
+  <div style="font-size: 3rem; font-weight: 800; color: var(--accent3);" id="final-score">0 / 26</div>
+  <div style="font-size:.85rem; color:var(--muted); margin-top:.5rem;" id="final-msg">Answer all questions to see your result.</div>
+  <div style="margin-top:1.2rem; display:flex; gap:.8rem; justify-content:center; flex-wrap:wrap;">
+    <a href="index.html" style="padding:.5rem 1.2rem; border:1px solid var(--border); border-radius:8px; font-size:.82rem; color:var(--muted);">← Back to Hub</a>
+    <button onclick="resetAll()" style="padding:.5rem 1.2rem; background:rgba(255,107,107,.12); border:1px solid rgba(255,107,107,.35); border-radius:8px; font-size:.82rem; color:var(--accent4); cursor:pointer;">🔄 Reset All</button>
+  </div>
+</div>
+
+</div><!-- /topic-container -->
+
+<footer style="text-align:center; padding:2rem; color:var(--muted); font-size:.78rem; border-top:1px solid var(--border);">
+  Real exam questions from UniMe Moodle — 2022-23 · 2023-24 · 2024-25 · Atzeni et al. — Database Systems · Messina University
+</footer>
+
+<script>
+const TOTAL = 26;
+let answered = new Set();
+let correct = 0;
+
+function answer(el, type, qid) {
+  if (answered.has(qid)) return;
+  answered.add(qid);
+
+  const block = el.closest('.quiz-block');
+  block.querySelectorAll('.opt').forEach(o => {
+    o.style.pointerEvents = 'none';
+    if (o.onclick && o.getAttribute('onclick') && o.getAttribute('onclick').includes("'correct'")) {
+      o.classList.add('correct');
+    }
+  });
+  if (type === 'wrong') {
+    el.classList.add('wrong');
+  } else {
+    correct++;
+  }
+
+  const exp = document.getElementById('exp-' + qid);
+  if (exp) exp.classList.add('show');
+
+  updateProgress();
+}
+
+function updateProgress() {
+  const pct = (answered.size / TOTAL) * 100;
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('prog-text').textContent = answered.size + ' / ' + TOTAL + ' answered';
+  document.getElementById('final-score').textContent = correct + ' / ' + answered.size;
+
+  if (answered.size === TOTAL) {
+    const pct2 = Math.round((correct / TOTAL) * 100);
+    let msg = '';
+    if (pct2 >= 90) msg = '🏆 Excellent! You know this material cold.';
+    else if (pct2 >= 70) msg = '✅ Good work — review the red ones before the exam.';
+    else if (pct2 >= 50) msg = '⚠️ Go over the cheat sheet again, then retry.';
+    else msg = '📖 Study the topic pages first, then come back here.';
+    document.getElementById('final-msg').textContent = msg;
+  }
+}
+
+function resetAll() {
+  answered.clear();
+  correct = 0;
+  document.querySelectorAll('.opt').forEach(o => {
+    o.classList.remove('correct', 'wrong', 'disabled');
+    o.style.pointerEvents = '';
+  });
+  document.querySelectorAll('.explanation').forEach(e => e.classList.remove('show'));
+  document.getElementById('prog-fill').style.width = '0%';
+  document.getElementById('prog-text').textContent = '0 / ' + TOTAL + ' answered';
+  document.getElementById('final-score').textContent = '0 / 26';
+  document.getElementById('final-msg').textContent = 'Answer all questions to see your result.';
+}
+</script>
+
+</body>
+</html>
